@@ -1,0 +1,84 @@
+# Official Sonora promotion
+
+The official comparison measures completed support sessions for the declared
+model and serving routes. Use the versioned fixtures, the same judge and core
+runtime settings across stages, and the exact cohort declared for the public
+and private holdouts. Use the development results to select routes and focus
+cases before freezing the protocol. [Release runbook](runbook.md)
+
+## Prepare and freeze
+
+Have a reviewer independent of the case author verify the development, workflow,
+public holdout, and private holdout labels. Record the reviewed dataset hashes.
+Have the private holdout custodian confirm that its scenarios and near-duplicates
+were kept out of development. Choose its coverage and sample size before scoring.
+Keep the file and raw Promptfoo traces outside tracked Git files.
+
+Once the reviewed inputs and release settings are settled, set the intended
+official version in `evaluation/benchmark.json` and commit the benchmark
+definition. Preview the four release stages from that clean revision. Example
+caps for the public stages are in the runbook. Derive the private cap from its
+turn count and candidate count, then verify it in the preview.
+
+```bash
+# After previewing calibration, heldout, and reliability.
+export SONORA_PRIVATE_HOLDOUT_DATASET=/absolute/path/to/private-holdout.jsonl
+npm run benchmark:workflow -- preview private-holdout "$run_root" "$judge" "$private_cap" "${models[@]}"
+mkdir -p evaluation/protocols
+npm run --silent benchmark:release -- freeze "$run_root" > evaluation/protocols/v1.0.0.json
+```
+
+Commit the protocol ahead of the live release runs. The official artifacts
+must point to a clean run revision containing that exact protocol. Freeze
+captures the resolved routes, judge settings, request ceilings, selected-case
+hashes, shared source hashes, and per-stage datasets. It omits local dataset,
+registry, and output paths. The private source file stays with its custodian.
+
+## Collect the evidence
+
+After explicit approval for the paid ceilings, run calibration and complete the
+blinded review. A reviewer records the agreement results and adjudicates every
+false pass on answer quality or groundedness. The two core rubrics each require
+at least 85% agreement. Resolve any critical false pass before running the
+release holdouts or the three fresh reliability trials. If the judge or the
+reviewed cases change, freeze the revised protocol and repeat calibration.
+
+The promotion bundle under `evaluation/official-results/v<version>/` contains
+the following files:
+
+- `release.json` with schema version 2, classification `official`, the
+  benchmark `version`, `source_revision`, and `protocol_sha256`.
+- `protocol.json`, an exact copy of the committed protocol.
+- `label-review.json` with `reviewer`, `signed_at`,
+  `independently_reviewed_datasets` (SHA-256 digests),
+  `private_holdout_custodian`, and `private_holdout_kept_out_of_development`.
+- `agreement.json`, the output of `benchmark:review -- compare`, and
+  `judge-review.json` with `reviewer`, `signed_at`, `review_set`,
+  `agreement_sha256`, `calibration_comparison_sha256`,
+  `reviewed_core_false_passes`, and `unresolved_critical_false_passes`.
+- `metadata.json` and `comparison.json` in `calibration-run/`,
+  `heldout-run/`, `private-holdout-run/`, and `reliability-run-1/` through
+  `reliability-run-3/`. The comparison file contains case IDs and outcomes.
+  Use opaque private case IDs. Review the accompanying metadata for local file
+  paths before publication.
+- `README.md` with the result, scope, and limitations. The verifier also
+  accepts per-stage `stats.md`, `paired-results.json`, and `reliability.json`.
+- `SHA256SUMS` listing the SHA-256 of every other file in the snapshot.
+
+The review files are attestations from the named reviewers. The verifier
+checks their coverage, dates, and attachment to the evidence. The review
+itself remains a human responsibility.
+
+## Verify and publish
+
+```bash
+npm run benchmark:release -- verify evaluation/official-results/v1.0.0
+```
+
+Publish only after this passes. It checks the committed protocol, source files,
+review and calibration records, case coverage, exact serving configurations,
+three distinct repeat trials, and artifact checksums. Keep raw private
+questions, gold answers, and logs outside the public snapshot. In the report,
+include the paired outcome counts and uncertainty from the common sessions,
+along with per-category denominators and repeat success. A result can be
+inconclusive when the evidence cannot separate the candidate routes.

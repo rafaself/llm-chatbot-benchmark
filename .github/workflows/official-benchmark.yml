@@ -1,0 +1,28 @@
+name: Official benchmark evidence
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify official benchmark evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.22.0'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Verify new snapshots and preserve published snapshots
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run benchmark:release -- check-changes "$BASE_SHA"

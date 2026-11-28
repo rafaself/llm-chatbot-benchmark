@@ -28,3 +28,9 @@ when making direct score comparisons.
 
 To verify a snapshot's copied run artifacts, change into its version directory
 and run `sha256sum --check SHA256SUMS`.
+
+New official snapshots also require a committed protocol and verified review
+and run evidence. The GitHub Actions verification job checks new snapshots and
+the immutability of published directories. Repository branch rules determine
+whether that check is required for merging. The v0.0.1 archive predates this
+procedure. [Official promotion procedure](../docs/official-promotion.md)

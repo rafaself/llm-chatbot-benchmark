@@ -7,9 +7,10 @@ usage() {
   cat >&2 <<'EOF'
 Usage: npm run benchmark:workflow -- preview <stage> <run-root> <judge> <request-cap> <model>...
        npm run benchmark:workflow -- run <stage> --allow-paid <run-root> <judge> <request-cap> <model>...
-Stages: pilot, calibration, development, workflows, heldout, reliability
+Stages: pilot, calibration, development, workflows, heldout, private-holdout, reliability
 Set SONORA_MODEL_REGISTRY to use a custom candidate and judge registry.
 Set SONORA_PROBE_UNVERIFIED=1 only for a pilot that probes unverified tool routes.
+Set SONORA_PRIVATE_HOLDOUT_DATASET to the local path for private-holdout.
 EOF
   exit 2
 }
@@ -51,6 +52,15 @@ case $stage in
   development) dataset_args=(--dataset "$golden/development.jsonl") ;;
   workflows) dataset_args=(--dataset "$workflow_dataset") ;;
   heldout) dataset_args=(--dataset "$golden/heldout.jsonl") ;;
+  private-holdout)
+    [[ -n ${SONORA_PRIVATE_HOLDOUT_DATASET:-} && -f $SONORA_PRIVATE_HOLDOUT_DATASET ]] || usage
+    private_dataset=$(realpath -- "$SONORA_PRIVATE_HOLDOUT_DATASET")
+    if git ls-files --error-unmatch -- "$private_dataset" >/dev/null 2>&1; then
+      printf '%s\n' 'Private holdout must be stored outside tracked Git files.' >&2
+      exit 2
+    fi
+    dataset_args=(--dataset "$private_dataset")
+    ;;
   reliability)
     dataset_args=(--dataset "$workflow_dataset" --category cross_source_accuracy robustness)
     trials=3
