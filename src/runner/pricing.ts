@@ -102,7 +102,7 @@ export function judgeRoute(judgeId: string | undefined) {
   if (!judgeId) return null;
   const bedrock = judgeId.match(/^bedrock:converse:(.+)$/);
   if (bedrock?.[1]) return priceRouteForModel('bedrock', bedrock[1]);
-  const openai = judgeId.match(/^openai:responses:(.+)$/);
+  const openai = judgeId.match(/^openai:(?:chat|responses):(.+)$/);
   if (openai?.[1]) return priceRouteForModel('openai', openai[1]);
   return null;
 }
@@ -113,10 +113,7 @@ function roundUsd(value: number) {
 
 function percentile(values: number[], fraction: number) {
   const sorted = [...values].sort((left, right) => left - right);
-  const index = Math.min(
-    sorted.length - 1,
-    Math.max(0, Math.floor((sorted.length - 1) * fraction)),
-  );
+  const index = Math.max(0, Math.ceil(sorted.length * fraction) - 1);
   return sorted[index] ?? 0;
 }
 
@@ -140,7 +137,8 @@ export function priceUsage(
     requests,
     usd: null,
   };
-  if (!routeKey || !routes[routeKey] || !usage) return empty;
+  if (!routeKey || !routes[routeKey] || !usage || (prompt === 0 && completion === 0))
+    return empty;
   const route = routes[routeKey];
   const threshold = route.long_context_input_tokens ?? prices.long_context_input_tokens;
   const long = route.long !== undefined && prompt > threshold;
@@ -166,6 +164,11 @@ function mean(values: number[]) {
   return roundUsd(values.reduce((sum, value) => sum + value, 0) / values.length);
 }
 
+function totalIfKnown(values: Array<number | null>) {
+  if (!values.length || values.some((value) => value === null)) return null;
+  return roundUsd(values.reduce<number>((sum, value) => sum + (value ?? 0), 0));
+}
+
 type CostRow = SessionTurnResult & {
   latencyMs?: number;
   vars?: { id?: string; expected_category?: string; session_id?: string };
@@ -184,7 +187,11 @@ export function summarizeCosts(
   const turns = rows.map((row) => {
     const assistant = priceUsage(
       row.tokenUsage,
-      row.provider?.id ? priceRouteForModel('bedrock', row.provider.id) : null,
+      row.provider?.id?.startsWith('gateway:')
+        ? row.provider.id
+        : row.provider?.id
+          ? priceRouteForModel('bedrock', row.provider.id)
+          : null,
     );
     const judge = priceUsage(row.tokenUsage?.assertions, judgeKey);
     const total =
@@ -215,10 +222,8 @@ export function summarizeCosts(
   );
   const sessionTotals = new Map<string, number>();
   for (const turn of priced) {
-    sessionTotals.set(
-      turn.session_id,
-      (sessionTotals.get(turn.session_id) ?? 0) + (turn.total_usd ?? 0),
-    );
+    const key = JSON.stringify([turn.model, turn.session_id]);
+    sessionTotals.set(key, (sessionTotals.get(key) ?? 0) + (turn.total_usd ?? 0));
   }
   const categories = [...new Set(turns.map((turn) => turn.category))].sort();
   const sum = (select: (turn: TurnPrice) => number) =>
@@ -226,12 +231,8 @@ export function summarizeCosts(
   const pricedValues = priced.flatMap((turn) =>
     turn.total_usd === null ? [] : [turn.total_usd],
   );
-  const assistantUsd = priced.length
-    ? roundUsd(priced.reduce((total, turn) => total + (turn.assistant.usd ?? 0), 0))
-    : null;
-  const judgeUsd = priced.length
-    ? roundUsd(priced.reduce((total, turn) => total + (turn.judge.usd ?? 0), 0))
-    : null;
+  const assistantUsd = totalIfKnown(turns.map((turn) => turn.assistant.usd));
+  const judgeUsd = totalIfKnown(turns.map((turn) => turn.judge.usd));
   const totalUsd =
     assistantUsd === null || judgeUsd === null
       ? null

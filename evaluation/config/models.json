@@ -8,7 +8,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "nova-lite": {
       "name": "Amazon Nova Lite",
@@ -17,7 +18,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "nemotron-nano": {
       "name": "NVIDIA Nemotron Nano 3 30B",
@@ -26,7 +28,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "nemotron-super": {
       "name": "NVIDIA Nemotron Super 3 120B",
@@ -35,7 +38,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "gpt-oss-20b": {
       "name": "GPT-OSS 20B",
@@ -44,7 +48,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "gpt-oss-120b": {
       "name": "GPT-OSS 120B",
@@ -53,7 +58,8 @@
       "tool_support": "documented",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "qwen3-32b": {
       "name": "Qwen3 32B",
@@ -62,7 +68,8 @@
       "tool_support": "unverified_on_converse",
       "parameters": {
         "temperature": 0
-      }
+      },
+      "supports_temperature": true
     },
     "haiku-5.5": {
       "name": "Claude Haiku 5.5",
@@ -103,13 +110,15 @@
         "region": "us-east-1",
         "maxTokens": 2048,
         "showThinking": false
-      }
+      },
+      "model_id": "openai.gpt-6.1-sol"
     },
     "openai": {
       "id": "openai:responses:gpt-6.1-sol",
       "config": {
         "max_output_tokens": 2048
-      }
+      },
+      "model_id": "openai.gpt-6.1-sol"
     }
   }
 }

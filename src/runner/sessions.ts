@@ -1,3 +1,5 @@
+import type { CalibrationFocus } from '../dataset.ts';
+
 export interface SessionTurnResult {
   success?: boolean;
   provider?: { id?: string; label?: string };
@@ -20,6 +22,7 @@ export interface SessionTurnResult {
     case_id?: string;
     category?: string;
     model_failure?: string;
+    calibration_focus?: CalibrationFocus;
   };
   gradingResult?: {
     componentResults?: Array<{

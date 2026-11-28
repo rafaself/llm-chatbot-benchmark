@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { parseOptions } from '../src/runner/cli.ts';
 import { prepareConfig } from '../src/runner/config.ts';
@@ -45,6 +46,56 @@ test('smoke run preserves fixture providers and output files without invoking Pr
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('workflow refuses runner flags in the candidate list', () => {
+  const directory = temporaryDirectory();
+  try {
+    const result = spawnSync(
+      'bash',
+      [
+        'scripts/benchmark-workflow.sh',
+        'preview',
+        'pilot',
+        directory,
+        'bedrock',
+        '1',
+        'nova-micro',
+        '--max-requests',
+        '21',
+      ],
+      { encoding: 'utf8' },
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Candidate keys/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('calibration expands complete workflow sessions and records both dataset hashes', () => {
+  const parsed = options(
+    '--live',
+    '--prepare-only',
+    '--calibration',
+    '--models',
+    'nova-micro',
+    'haiku-5.5',
+    'gpt-6-luna',
+    '--max-requests',
+    '735',
+  );
+  const prepared = prepareConfig(parsed);
+  assert.equal(prepared.tests.length, 35);
+  assert.equal(prepared.plannedRequests, 735);
+  const workflows = prepared.tests.filter((turn) =>
+    turn.vars.session_id.startsWith('SON-WFL-'),
+  );
+  assert.equal(workflows.length, 12);
+  assert.equal(workflows.filter((turn) => turn.metadata.calibration_focus).length, 7);
+  assert.ok(
+    createMetadata(parsed, prepared).source_hashes.calibration_workflow_dataset,
+  );
 });
 
 test('live config preserves model routes, capability gate, judge, and request ceiling', () => {
@@ -110,6 +161,67 @@ test('run refuses to overwrite existing output directories', () => {
     assert.throws(
       () => executeRun(parsed, prepared, createMetadata(parsed, prepared)),
       /EEXIST/,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('registry selects a pinned transport and checks judge identity across routes', () => {
+  const directory = temporaryDirectory();
+  try {
+    const registry = join(directory, 'models.json');
+    writeFileSync(
+      registry,
+      JSON.stringify({
+        models: {
+          candidate: {
+            name: 'Fixture candidate',
+            model_id: 'publisher.candidate',
+            invocation_id: 'publisher/candidate',
+            transport: 'gateway',
+            gateway_provider: 'fixture-provider',
+            tool_support: 'verified',
+            supports_temperature: true,
+            parameters: {
+              providerOptions: { gateway: { models: ['fallback/model'] } },
+            },
+          },
+        },
+        judge: {
+          independent: {
+            model_id: 'judge.model',
+            id: 'openai:responses:fixture-judge',
+          },
+          shared: {
+            model_id: 'publisher.candidate',
+            id: 'openai:responses:different-alias',
+          },
+        },
+      }),
+    );
+    const args = [
+      '--live',
+      '--prepare-only',
+      '--registry',
+      registry,
+      '--models',
+      'candidate',
+    ];
+    const prepared = prepareConfig(
+      options(...args, '--judge', 'independent', '--temperature', '0'),
+    );
+    const providers = prepared.config.providers as Array<{
+      config: Record<string, unknown>;
+    }>;
+    assert.equal(providers[0]?.config.transport, 'gateway');
+    assert.deepEqual(providers[0]?.config.providerOptions, {
+      gateway: { only: ['fixture-provider'] },
+    });
+    assert.equal(prepared.judge.id, 'openai:responses:fixture-judge');
+    assert.throws(
+      () => prepareConfig(options(...args, '--judge', 'shared')),
+      /different model identities/,
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });

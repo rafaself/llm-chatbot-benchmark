@@ -10,9 +10,12 @@ export interface RunnerOptions {
   models?: string[];
   category?: string[];
   dataset: string;
+  calibration?: boolean;
   output?: string;
   region: string;
   judgeProvider: 'bedrock' | 'openai';
+  judge?: string;
+  registry?: string;
   allowUnverifiedTools?: boolean;
   allowFailedCases?: boolean;
   maxTokens: number;
@@ -39,7 +42,7 @@ function createProgram(region: string) {
       new Option('--smoke', 'Offline SDK fixtures (default)').conflicts('live'),
     )
     .addOption(
-      new Option('--live', 'Selected Bedrock models and GPT-6.1 Sol judge').conflicts(
+      new Option('--live', 'Run configured candidate and judge routes').conflicts(
         'smoke',
       ),
     )
@@ -48,13 +51,22 @@ function createProgram(region: string) {
     .option('--models <keys...>', 'Keys from evaluation/config/models.json')
     .option('--category <names...>', 'Select scenario categories')
     .option('--dataset <path>', 'JSONL scenarios (live: development; offline: smoke)')
+    .addOption(
+      new Option('--calibration', 'Use the judge calibration suite').conflicts([
+        'dataset',
+        'category',
+      ]),
+    )
     .option('--output <path>', 'New result directory')
     .option('--region <region>', 'AWS source region', region)
     .addOption(
-      new Option('--judge-provider <provider>', 'Native Promptfoo judge route')
+      new Option('--judge-provider <provider>', 'Default judge registry entry')
         .choices(['bedrock', 'openai'])
-        .default('bedrock'),
+        .default('bedrock')
+        .conflicts('judge'),
     )
+    .option('--judge <key>', 'Select an independent judge from the registry')
+    .option('--registry <path>', 'JSON candidate and judge registry')
     .option('--allow-unverified-tools', 'Allow an unverified model tool route')
     .option(
       '--allow-failed-cases',
@@ -98,5 +110,7 @@ export function parseOptions(
   if (options.allowPaid && !options.live)
     throw new Error('--allow-paid requires --live');
   if (!options.live && options.models) throw new Error('Select models with --live');
+  if (!options.live && options.calibration)
+    throw new Error('--calibration requires --live');
   return options;
 }

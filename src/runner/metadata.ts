@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import pkg from '../../package.json' with { type: 'json' };
 import benchmark from '../../evaluation/benchmark.json' with { type: 'json' };
+import { workflowDatasetPath } from '../dataset.ts';
 import type { RunnerOptions } from './cli.ts';
 import { ROOT, sessionCount, type PreparedRun } from './config.ts';
 
@@ -58,6 +59,12 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
     versions: { promptfoo: pkg.devDependencies.promptfoo, ...pkg.dependencies },
     source_hashes: {
       dataset: hash(readFileSync(resolve(options.dataset))),
+      ...(options.calibration
+        ? { calibration_workflow_dataset: hash(readFileSync(workflowDatasetPath)) }
+        : {}),
+      ...(prepared.registrySource === undefined
+        ? {}
+        : { selected_registry: hash(prepared.registrySource) }),
       policy: hash(
         readFileSync(join(ROOT, 'evaluation/datasets/sonora_store_policy.md')),
       ),

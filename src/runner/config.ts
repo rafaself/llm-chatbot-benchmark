@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { load } from 'js-yaml';
 import type { ProviderOptions, UnifiedConfig } from 'promptfoo';
-import registry from '../../evaluation/config/models.json' with { type: 'json' };
-import { loadDataset } from '../dataset.ts';
+import { loadCalibrationDataset, loadDataset } from '../dataset.ts';
 import type { RunnerOptions } from './cli.ts';
+import { loadRegistry } from './registry.ts';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -14,6 +14,7 @@ export interface PreparedRun {
   tests: ReturnType<typeof loadDataset>;
   selected: string[];
   judge: ProviderOptions;
+  registrySource: string | undefined;
   plannedRequests: number;
 }
 
@@ -23,10 +24,19 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
       'Conversation evals require --repeat 1; Promptfoo replays repeats into the same _conversation history.',
     );
   }
-  const tests = loadDataset(options.dataset, options.category);
+  const tests = options.calibration
+    ? loadCalibrationDataset()
+    : loadDataset(options.dataset, options.category);
   const selected = options.models ?? ['nova-micro'];
   if (new Set(selected).size !== selected.length)
     throw new Error('Duplicate model selection');
+  const registry = options.live ? loadRegistry(options.registry) : undefined;
+  const judgeKey = options.judge ?? options.judgeProvider;
+  const judgeEntry =
+    registry && Object.hasOwn(registry.entries.judge, judgeKey)
+      ? registry.entries.judge[judgeKey]
+      : undefined;
+  if (options.live && !judgeEntry) throw new Error('Unknown judge: ' + judgeKey);
 
   const plannedRequests =
     tests.length *
@@ -48,13 +58,21 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
   const adapter = 'file://' + join(ROOT, 'src/chatbot.ts');
   config.prompts = ['file://' + join(ROOT, 'evaluation/prompts/chat.json')];
   config.tests = tests;
-  config.providers = options.live
+  config.providers = registry
     ? selected.map((key): ProviderOptions => {
-        if (!Object.hasOwn(registry.models, key))
-          throw new Error('Unknown model: ' + key);
-        const model = registry.models[key as keyof typeof registry.models];
+        const model = Object.hasOwn(registry.entries.models, key)
+          ? registry.entries.models[key]
+          : undefined;
+        if (!model) throw new Error('Unknown model: ' + key);
+        const judgeUsesCandidateRoute =
+          model.transport === 'bedrock' &&
+          judgeEntry?.id === 'bedrock:converse:' + model.invocation_id;
+        if (model.model_id === judgeEntry?.model_id || judgeUsesCandidateRoute)
+          throw new Error(
+            key + ': candidate and judge must use different model identities',
+          );
         if (
-          model.tool_support === 'unverified_on_converse' &&
+          model.tool_support.startsWith('unverified') &&
           !options.allowUnverifiedTools
         ) {
           throw new Error(
@@ -62,10 +80,7 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
               ': tool support is unverified; use --allow-unverified-tools for a capability probe',
           );
         }
-        if (
-          options.temperature !== undefined &&
-          (key.startsWith('gpt-6') || key === 'haiku-5.5')
-        ) {
+        if (options.temperature !== undefined && !model.supports_temperature) {
           throw new Error(
             key + ': omit --temperature; comparable sampling settings are unavailable',
           );
@@ -76,8 +91,17 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
           config: {
             mode: 'live',
             model: model.invocation_id,
+            transport: model.transport,
             region: options.region,
             ...model.parameters,
+            ...(model.transport === 'gateway'
+              ? {
+                  providerOptions: {
+                    ...model.parameters.providerOptions,
+                    gateway: { only: [model.gateway_provider] },
+                  },
+                }
+              : {}),
             ...(options.temperature === undefined
               ? {}
               : { temperature: options.temperature }),
@@ -96,18 +120,19 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
         },
       ];
 
-  const judge: ProviderOptions = options.live
-    ? structuredClone(registry.judge[options.judgeProvider])
+  const judge: ProviderOptions = judgeEntry
+    ? {
+        id: judgeEntry.id,
+        config: {
+          ...judgeEntry.config,
+          ...(judgeEntry.id.startsWith('bedrock:')
+            ? { region: options.region }
+            : { maxRetries: options.retries }),
+        },
+      }
     : { id: 'file://' + join(ROOT, 'src/smoke.ts') };
   if (options.live) {
-    config.description =
-      'Live chatbot benchmark; three GPT-6.1 Sol rubric grades per answer';
-    judge.config = {
-      ...judge.config,
-      ...(options.judgeProvider === 'bedrock'
-        ? { region: options.region }
-        : { maxRetries: options.retries }),
-    };
+    config.description = 'Live Sonora benchmark with a separately configured judge';
   }
   if (!config.defaultTest || typeof config.defaultTest === 'string')
     throw new Error(
@@ -140,7 +165,14 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
     repeat: options.repeat,
     delay: options.delayMs,
   };
-  return { config, tests, selected, judge, plannedRequests };
+  return {
+    config,
+    tests,
+    selected,
+    judge,
+    registrySource: registry?.source,
+    plannedRequests,
+  };
 }
 
 export function sessionCount(tests: Array<{ metadata: { conversationId: string } }>) {

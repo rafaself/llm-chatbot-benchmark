@@ -63,16 +63,15 @@ function seconds(milliseconds: number | null) {
 
 function percentile(values: number[], fraction: number) {
   const sorted = [...values].sort((left, right) => left - right);
-  const index = Math.min(
-    sorted.length - 1,
-    Math.max(0, Math.floor((sorted.length - 1) * fraction)),
-  );
+  const index = Math.max(0, Math.ceil(sorted.length * fraction) - 1);
   return sorted[index] ?? 0;
 }
 
 function sumKnown(values: Array<number | null>) {
   const known = values.filter((value): value is number => value !== null);
-  return known.length ? known.reduce((total, value) => total + value, 0) : null;
+  return known.length > 0 && known.length === values.length
+    ? known.reduce((total, value) => total + value, 0)
+    : null;
 }
 
 function modelRows(input: ReportInput) {
@@ -113,6 +112,7 @@ function modelRows(input: ReportInput) {
       requests: turns.reduce((total, turn) => total + turn.assistant.requests, 0),
       usageMissing: turns.filter((turn) => turn.usage_missing).length,
       medianLatency: latencies.length > 0 ? percentile(latencies, 0.5) : null,
+      p95Latency: latencies.length > 0 ? percentile(latencies, 0.95) : null,
       maxLatency: latencies.length > 0 ? percentile(latencies, 1) : null,
     };
   });
@@ -146,6 +146,7 @@ function modelRows(input: ReportInput) {
     requests: allTurns.reduce((total, turn) => total + turn.assistant.requests, 0),
     usageMissing: allTurns.filter((turn) => turn.usage_missing).length,
     medianLatency: latencies.length > 0 ? percentile(latencies, 0.5) : null,
+    p95Latency: latencies.length > 0 ? percentile(latencies, 0.95) : null,
     maxLatency: latencies.length > 0 ? percentile(latencies, 1) : null,
   });
   return rows.map((row) => {
@@ -165,7 +166,11 @@ function modelRows(input: ReportInput) {
       money(row.targetUsd) + ' / ' + money(row.judgeUsd) + ' / ' + money(row.totalUsd),
       compactNumber(row.inputTokens) + ' / ' + compactNumber(row.outputTokens),
       compactNumber(row.requests) + ' / ' + row.usageMissing,
-      seconds(row.medianLatency) + ' / ' + seconds(row.maxLatency),
+      seconds(row.medianLatency) +
+        ' / ' +
+        seconds(row.p95Latency) +
+        ' / ' +
+        seconds(row.maxLatency),
     ];
   });
 }
@@ -248,7 +253,7 @@ export function renderBenchmarkReport(input: ReportInput) {
         'Target / judge / total est. USD',
         'Input / output tokens',
         'Provider requests / usage-missing turns',
-        'Median / max latency (s)',
+        'Median / p95 / max latency (s)',
       ],
       modelRows(input),
     ),

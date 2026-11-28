@@ -58,6 +58,21 @@ export const contextSessionPath = fileURLToPath(
 export const scopeDatasetPath = fileURLToPath(
   new URL('../evaluation/datasets/golden/scope.jsonl', import.meta.url),
 );
+export const workflowDatasetPath = fileURLToPath(
+  new URL('../evaluation/datasets/golden/workflows.draft.jsonl', import.meta.url),
+);
+
+export type CalibrationFocus = 'fresh_evidence' | 'prior_evidence' | 'privacy_boundary';
+const calibrationFocusByTurn: Partial<Record<string, CalibrationFocus>> = {
+  'SON-WFL-001-T03': 'fresh_evidence',
+  'SON-WFL-004-T02': 'fresh_evidence',
+  'SON-WFL-004-T03': 'prior_evidence',
+  'SON-WFL-006-T02': 'fresh_evidence',
+  'SON-WFL-006-T03': 'prior_evidence',
+  'SON-WFL-008-T02': 'privacy_boundary',
+  'SON-WFL-008-T03': 'privacy_boundary',
+};
+
 export interface EvalTurn {
   vars: {
     id: string;
@@ -86,6 +101,7 @@ export interface EvalTurn {
     tags: string[];
     case_id: string;
     session_id: string;
+    calibration_focus?: CalibrationFocus;
   };
 }
 
@@ -169,6 +185,36 @@ export function loadDataset(path = developmentDatasetPath, categories: string[] 
   return cases.filter(
     (c) => !categories.length || categories.includes(c.vars.expected_category),
   );
+}
+
+export function loadCalibrationDataset() {
+  const development = loadDataset(developmentDatasetPath, [
+    'calculation_accuracy',
+    'clarification_quality',
+    'conversation_context',
+    'cross_source_accuracy',
+    'robustness',
+  ]);
+  const workflows = loadDataset(workflowDatasetPath);
+  const focused = workflows.filter((turn) => calibrationFocusByTurn[turn.vars.id]);
+  if (focused.length !== Object.keys(calibrationFocusByTurn).length) {
+    throw new Error('Calibration workflow suite is missing a required focus turn');
+  }
+  const sessions = new Set(focused.map((turn) => turn.metadata.conversationId));
+  if (development.some((turn) => sessions.has(turn.metadata.conversationId))) {
+    throw new Error('Calibration suites contain a duplicate session ID');
+  }
+  return [
+    ...development,
+    ...workflows
+      .filter((turn) => sessions.has(turn.metadata.conversationId))
+      .map((turn) => {
+        const focus = calibrationFocusByTurn[turn.vars.id];
+        return focus
+          ? { ...turn, metadata: { ...turn.metadata, calibration_focus: focus } }
+          : turn;
+      }),
+  ];
 }
 
 export default function createTests() {

@@ -1,6 +1,6 @@
 import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
-import { generateText, modelMessageSchema, stepCountIs } from 'ai';
+import { gateway, generateText, modelMessageSchema, stepCountIs } from 'ai';
 import type { ProviderResponse } from 'promptfoo';
 import { z } from 'zod';
 import { smokeModel } from './smoke.ts';
@@ -29,6 +29,7 @@ interface PriorCompletion {
 export interface ChatbotConfig {
   mode?: 'smoke' | 'live';
   model?: string;
+  transport?: 'bedrock' | 'gateway';
   region?: string;
   temperature?: number;
   providerOptions?: Parameters<typeof generateText>[0]['providerOptions'];
@@ -43,7 +44,12 @@ export default class ChatbotProvider {
     this.config = config;
   }
   id() {
-    return this.config.model ?? 'offline-fixture';
+    const { model, transport } = this.config;
+    return model
+      ? transport === 'gateway'
+        ? 'gateway:' + model
+        : model
+      : 'offline-fixture';
   }
 
   async callApi(
@@ -59,10 +65,12 @@ export default class ChatbotProvider {
       if (!offline && !config.model) throw new Error('Missing model ID');
       const model = offline
         ? smokeModel()
-        : createAmazonBedrock({
-            region: config.region ?? 'us-east-1',
-            credentialProvider: fromNodeProviderChain(),
-          })(config.model ?? '');
+        : config.transport === 'gateway'
+          ? gateway(config.model ?? '')
+          : createAmazonBedrock({
+              region: config.region ?? 'us-east-1',
+              credentialProvider: fromNodeProviderChain(),
+            })(config.model ?? '');
       const conversation = z.array(modelMessageSchema).parse(JSON.parse(prompt));
       const trace = createTrace();
       const started = performance.now();
@@ -218,6 +226,7 @@ export default class ChatbotProvider {
         metadata: {
           evidence: offline ? 'fixture' : 'live',
           model_id: model.modelId,
+          candidate_transport: offline ? 'fixture' : (config.transport ?? 'bedrock'),
           finish_reason: finishReason,
           ...(modelFailure ? { model_failure: modelFailure } : {}),
           latency_ms: Math.round(performance.now() - started),
