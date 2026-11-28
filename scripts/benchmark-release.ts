@@ -1,6 +1,17 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -129,6 +140,7 @@ const runFolders = [
   ['private-holdout', 'private-holdout-run'],
   ...reliabilityFolders.map((folder) => ['reliability', folder] as const),
 ] as const;
+const officialResults = 'evaluation/official-results';
 const volatileParameters = new Set([
   'output',
   'dataset',
@@ -168,6 +180,30 @@ function runSpec(metadata: z.infer<typeof runMetadata>) {
     Object.entries(identity.parameters).filter(([key]) => !volatileParameters.has(key)),
   );
   return identity;
+}
+
+function publicRunMetadata(metadata: z.infer<typeof runMetadata>) {
+  const identity = runSpec(metadata);
+  const {
+    created_at,
+    finished_at,
+    mode,
+    evidence,
+    grading_complete,
+    git_revision,
+    git_dirty,
+  } = metadata;
+  return {
+    ...identity,
+    parameters: { ...identity.parameters, allowPaid: metadata.parameters.allowPaid },
+    created_at,
+    finished_at,
+    mode,
+    evidence,
+    grading_complete,
+    git_revision,
+    git_dirty,
+  };
 }
 
 function matchProtocol(stagesToCheck: z.infer<typeof protocolSchema>['stages']) {
@@ -313,10 +349,10 @@ function checkFiles(root: string) {
     'judge-review.json',
     'agreement.json',
     'results-summary.json',
-    ...runFolders.flatMap(([, folder]) => [
+    ...runFolders.flatMap(([phase, folder]) => [
       folder + '/metadata.json',
       folder + '/comparison.json',
-      folder + '/stats.md',
+      ...(phase === 'private-holdout' ? [] : [folder + '/stats.md']),
     ]),
   ]);
   function walk(relative: string) {
@@ -340,10 +376,20 @@ function checkFiles(root: string) {
   requireThat(expected.size === 0, 'Checksum manifest references missing artifacts');
 }
 
-function verifyMatrix(root: string, folder: string, spec: z.infer<typeof runIdentity>) {
-  const comparison = comparisonSchema.parse(
-    readJson(root, folder + '/comparison.json'),
-  );
+function verifyMatrix(
+  root: string,
+  phase: (typeof stages)[number],
+  folder: string,
+  spec: z.infer<typeof runIdentity>,
+) {
+  const rawComparison = readJson(root, folder + '/comparison.json');
+  const comparison = comparisonSchema.parse(rawComparison);
+  if (phase === 'private-holdout') {
+    requireThat(
+      isDeepStrictEqual(rawComparison, comparison),
+      'Private holdout comparison may contain only case outcomes and counts',
+    );
+  }
   requireThat(
     isDeepStrictEqual(
       comparison.models.map((model) => model.model),
@@ -408,6 +454,10 @@ function summarize(root: string) {
 
 export function verify(root: string) {
   checkFiles(root);
+  requireThat(
+    readFileSync(join(root, 'README.md'), 'utf8').trim(),
+    'An official snapshot needs a report',
+  );
   const release = releaseSchema.parse(readJson(root, 'release.json'));
   requireThat(
     basename(root) === 'v' + release.version,
@@ -503,7 +553,8 @@ export function verify(root: string) {
   let repeatCoverage: ReturnType<typeof publicCoverage> | undefined;
   const runs = new Set<string>();
   for (const [phase, folder] of runFolders) {
-    const metadata = runMetadata.parse(readJson(root, folder + '/metadata.json'));
+    const rawMetadata = readJson(root, folder + '/metadata.json');
+    const metadata = runMetadata.parse(rawMetadata);
     requireThat(
       metadata.evidence === 'live_attempt' &&
         metadata.parameters.allowPaid === true &&
@@ -512,6 +563,10 @@ export function verify(root: string) {
         metadata.git_revision === release.source_revision &&
         isDeepStrictEqual(runSpec(metadata), protocol.stages[phase]),
       folder + ' must be a complete live run using the frozen protocol',
+    );
+    requireThat(
+      isDeepStrictEqual(rawMetadata, publicRunMetadata(metadata)),
+      folder + ' metadata must omit local paths and run internals',
     );
     const start = Date.parse(metadata.created_at);
     requireThat(
@@ -528,7 +583,7 @@ export function verify(root: string) {
     );
     requireThat(!runs.has(metadata.created_at), folder + ' must be a distinct run');
     runs.add(metadata.created_at);
-    const coverage = verifyMatrix(root, folder, protocol.stages[phase]);
+    const coverage = verifyMatrix(root, phase, folder, protocol.stages[phase]);
     if (phase === 'heldout') {
       requireThat(
         isDeepStrictEqual(coverage, publicCoverage(publicSource)),
@@ -550,9 +605,78 @@ export function verify(root: string) {
   console.log('Verified official Sonora snapshot v' + release.version);
 }
 
+function bundle(runRoot: string) {
+  const reference = runMetadata.parse(readJson(runRoot, 'heldout-run/metadata.json'));
+  const releaseVersion = 'v' + reference.benchmark_version;
+  const destination = join(officialResults, releaseVersion);
+  requireThat(!existsSync(destination), 'Snapshot already exists: ' + destination);
+  const protocol = git(
+    'show',
+    reference.git_revision + ':evaluation/protocols/' + releaseVersion + '.json',
+  );
+  const temp = mkdtempSync(join(officialResults, '.bundle-'));
+  try {
+    const snapshot = join(temp, releaseVersion);
+    mkdirSync(snapshot);
+    const files: string[] = [];
+    const save = (path: string, content: string) => {
+      writeFileSync(join(snapshot, path), content);
+      files.push(path);
+    };
+    const saveJson = (path: string, data: unknown) =>
+      save(path, JSON.stringify(data, null, 2) + '\n');
+    const copy = (path: string, source = path) => {
+      copyFileSync(join(runRoot, source), join(snapshot, path));
+      files.push(path);
+    };
+    copy('README.md');
+    copy('label-review.json');
+    copy('judge-review.json');
+    copy('agreement.json', 'judge-review/agreement.json');
+    save('protocol.json', protocol);
+    saveJson('release.json', {
+      schema_version: 2,
+      classification: 'official',
+      version: reference.benchmark_version,
+      source_revision: reference.git_revision,
+      protocol_sha256: digest(protocol),
+    });
+    for (const [phase, folder] of runFolders) {
+      mkdirSync(join(snapshot, folder));
+      const metadata = folder + '/metadata.json';
+      const comparison = folder + '/comparison.json';
+      saveJson(
+        metadata,
+        publicRunMetadata(runMetadata.parse(readJson(runRoot, metadata))),
+      );
+      if (phase === 'private-holdout') {
+        saveJson(comparison, comparisonSchema.parse(readJson(runRoot, comparison)));
+      } else {
+        copy(comparison);
+        const stats = folder + '/stats.md';
+        if (existsSync(join(runRoot, stats))) copy(stats);
+      }
+    }
+    saveJson('results-summary.json', summarize(snapshot));
+    save(
+      'SHA256SUMS',
+      files
+        .sort()
+        .map((path) => digest(readFileSync(join(snapshot, path))) + '  ' + path)
+        .join('\n') + '\n',
+    );
+    verify(snapshot);
+    requireThat(!existsSync(destination), 'Snapshot already exists: ' + destination);
+    renameSync(snapshot, destination);
+    console.log('Prepared ' + destination);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 function checkChanges(base: string) {
   gitSha.parse(base);
-  const root = 'evaluation/official-results/';
+  const root = officialResults + '/';
   const changed = git(
     'diff',
     '--no-renames',
@@ -585,11 +709,12 @@ if (import.meta.main) {
     if (command === 'freeze' && path) freeze(path);
     else if (command === 'summarize' && path)
       process.stdout.write(JSON.stringify(summarize(path), null, 2) + '\n');
+    else if (command === 'bundle' && path) bundle(path);
     else if (command === 'verify' && path) verify(path);
     else if (command === 'check-changes' && path) checkChanges(path);
     else
       throw new Error(
-        'Usage: benchmark:release <freeze | summarize | verify | check-changes> <run root | snapshot | base SHA>',
+        'Usage: benchmark:release <freeze | bundle | summarize | verify | check-changes> <run root | snapshot | base SHA>',
       );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

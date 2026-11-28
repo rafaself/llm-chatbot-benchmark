@@ -45,7 +45,12 @@ at least 85% agreement. Resolve any critical false pass before running the
 release holdouts or the three fresh reliability trials. If the judge or the
 reviewed cases change, freeze the revised protocol and repeat calibration.
 
-The promotion bundle under `evaluation/official-results/v<version>/` contains
+Keep the completed run folders under the same `$run_root`. Write the release
+report to `$run_root/README.md` and place the signed review records at
+`$run_root/label-review.json` and `$run_root/judge-review.json`. Write the
+agreement output to `$run_root/judge-review/agreement.json`.
+
+The resulting bundle under `evaluation/official-results/v<version>/` contains
 the following files:
 
 - `release.json` with schema version 2, classification `official`, the
@@ -60,14 +65,14 @@ the following files:
   `reviewed_core_false_passes`, and `unresolved_critical_false_passes`.
 - `metadata.json` and `comparison.json` in `calibration-run/`,
   `heldout-run/`, `private-holdout-run/`, and `reliability-run-1/` through
-  `reliability-run-3/`. The comparison file contains case IDs and outcomes.
-  Use opaque private case IDs. Review the accompanying metadata for local file
-  paths before publication.
+  `reliability-run-3/`. The bundle retains run provenance and omits local
+  paths and internal session records from metadata. The private comparison
+  contains only opaque case IDs, category keys, counts, and pass/fail outcomes.
 - `README.md` with the result, scope, and limitations.
 - `results-summary.json` generated from the run comparisons. It contains
   paired outcomes and category counts for both holdouts, plus the number of
   sessions resolved in each reliability trial and in all three trials.
-  The verifier also accepts per-stage `stats.md`.
+  Per-stage `stats.md` can accompany the public runs.
 - `SHA256SUMS` listing the SHA-256 of every other file in the snapshot.
 
 The review files are attestations from the named reviewers. The verifier
@@ -77,16 +82,20 @@ itself remains a human responsibility.
 ## Verify and publish
 
 ```bash
-npm run --silent benchmark:release -- summarize "$snapshot" > "$snapshot/results-summary.json"
-# Generate SHA256SUMS after the scorecard and remaining files are in place.
+npm run benchmark:release -- bundle "$run_root"
 npm run benchmark:release -- verify evaluation/official-results/v1.0.0
 ```
 
-Publish only after this passes. It checks the committed protocol, source files,
+The bundle command builds the scorecard and checksum manifest, then places the
+snapshot in the results directory after verification. It refuses to replace
+an existing snapshot. Review the report and files before committing and
+publishing them.
+
+Verification checks the committed protocol, source files,
 review and calibration records, case coverage, exact serving configurations,
 three distinct repeat trials, the recomputed scorecard, and artifact checksums.
-Keep raw private questions, gold answers, and logs outside the public snapshot. In the report,
-include the paired outcome counts and uncertainty from the common sessions,
+Keep raw private questions, gold answers, and logs outside the public snapshot.
+In the report, include the paired outcome counts and uncertainty from the common sessions,
 along with per-category denominators and repeat success. For each pair, the
 scorecard reports the resolution-rate difference with a conservative 95%
 interval from Clopper–Pearson bounds on the two discordance rates. These are

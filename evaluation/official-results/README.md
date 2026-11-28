@@ -1,10 +1,10 @@
 # Official benchmark results
 
-Each `v<version>/` directory is an immutable, reviewable snapshot of one
-official run. It contains the run's original artifacts, a `release.json`
-recording the benchmark version and source run, and `SHA256SUMS` for the
-copied run artifacts. The source under `evaluation/results/` remains the
-working output and is not changed when a snapshot is promoted.
+Each `v<version>/` directory is an immutable, reviewable benchmark snapshot.
+It contains the release evidence, a `release.json` recording the benchmark
+version and provenance, and `SHA256SUMS` for the published artifacts. The
+working run outputs under `evaluation/results/` stay outside the new
+official snapshots.
 
 Use the version in `evaluation/benchmark.json` for the current benchmark
 definition. Run timestamps identify individual executions; they do not replace

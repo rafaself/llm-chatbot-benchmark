@@ -51,20 +51,21 @@ test('case coverage binds session IDs, categories, and ordered turns', () => {
   );
 });
 
-test('official promotion rejects raw private traces even with a valid checksum', () => {
-  const temp = mkdtempSync(join(tmpdir(), 'sonora-release-'));
-  const trace = 'private-holdout-run/result.json';
-  const content = '{}\n';
-  try {
-    mkdirSync(join(temp, 'private-holdout-run'));
-    writeFileSync(join(temp, trace), content);
-    const hash = createHash('sha256').update(content).digest('hex');
-    writeFileSync(join(temp, 'SHA256SUMS'), hash + '  ' + trace + '\n');
-    assert.throws(
-      () => verify(temp),
-      /Unexpected release artifact private-holdout-run\/result\.json/,
-    );
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
+test('official promotion rejects extra private artifacts with valid checksums', () => {
+  for (const artifact of ['result.json', 'stats.md']) {
+    const temp = mkdtempSync(join(tmpdir(), 'sonora-release-'));
+    const path = 'private-holdout-run/' + artifact;
+    const content = '{}\n';
+    try {
+      mkdirSync(join(temp, 'private-holdout-run'));
+      writeFileSync(join(temp, path), content);
+      const hash = createHash('sha256').update(content).digest('hex');
+      writeFileSync(join(temp, 'SHA256SUMS'), hash + '  ' + path + '\n');
+      assert.throws(() => verify(temp), {
+        message: 'Unexpected release artifact ' + path,
+      });
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   }
 });
