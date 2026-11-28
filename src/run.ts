@@ -4,12 +4,19 @@ import { loadProjectEnv } from './runner/env.ts';
 import { createMetadata } from './runner/metadata.ts';
 import { executeRun } from './runner/execute.ts';
 
-try {
+export function prepareRun(argv: string[]) {
   loadProjectEnv();
-  const options = parseOptions();
+  const options = parseOptions(argv);
   const prepared = prepareConfig(options);
-  process.exitCode = executeRun(options, prepared, createMetadata(options, prepared));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 2;
+  return { options, prepared, metadata: createMetadata(options, prepared) };
+}
+
+if (import.meta.main) {
+  try {
+    const { options, prepared, metadata } = prepareRun(process.argv.slice(2));
+    process.exitCode = executeRun(options, prepared, metadata);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 2;
+  }
 }

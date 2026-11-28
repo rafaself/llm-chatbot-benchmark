@@ -7,7 +7,9 @@ usage() {
   cat >&2 <<'EOF'
 Usage: npm run benchmark:workflow -- preview <stage> <run-root> <judge> <request-cap> <model>...
        npm run benchmark:workflow -- run <stage> --allow-paid <run-root> <judge> <request-cap> <model>...
+       npm run benchmark:workflow -- run-official <stage> --allow-paid <run-root> <judge> <request-cap> <model>...
 Stages: pilot, calibration, development, workflows, heldout, private-holdout, reliability
+Official stages: calibration, heldout, private-holdout, reliability
 Set SONORA_MODEL_REGISTRY to use a custom candidate and judge registry.
 Set SONORA_PROBE_UNVERIFIED=1 only for a pilot that probes unverified tool routes.
 Set SONORA_PRIVATE_HOLDOUT_DATASET to the local path for private-holdout.
@@ -19,9 +21,10 @@ EOF
 mode=$1
 stage=$2
 shift 2
+runner=(node src/run.ts)
 case $mode in
   preview) mode_args=(--prepare-only) ;;
-  run)
+  run|run-official)
     [[ ${1:-} == --allow-paid ]] || usage
     shift
     mode_args=(--allow-paid --allow-failed-cases)
@@ -35,6 +38,11 @@ request_cap=$3
 shift 3
 models=("$@")
 [[ $request_cap =~ ^[1-9][0-9]{0,8}$ ]] || usage
+if [[ $mode == run-official ]]; then
+  case $stage in calibration|heldout|private-holdout|reliability) ;; *) usage ;; esac
+  runner=(node scripts/benchmark-release.ts run-stage "$stage" "$run_root")
+  mode=run
+fi
 for model in "${models[@]}"; do
   if [[ -z $model || $model == -* ]]; then
     printf '%s\n' 'Candidate keys must be non-empty and cannot start with a dash.' >&2
@@ -85,7 +93,7 @@ comparisons=()
 for ((trial = 1; trial <= trials; trial++)); do
   output="$run_root/$stage-$mode"
   if ((trials > 1)); then output+="-$trial"; fi
-  node src/run.ts --live "${mode_args[@]}" "${registry[@]}" "${probe[@]}" \
+  "${runner[@]}" --live "${mode_args[@]}" "${registry[@]}" "${probe[@]}" \
     "${dataset_args[@]}" --judge "$judge" \
     --max-requests "$per_trial" --output "$output" --models "${models[@]}"
   comparisons+=("$output/comparison.json")

@@ -15,7 +15,9 @@ import {
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { prepareRun } from '../src/run.ts';
 import { hashCaseCoverage } from '../src/runner/coverage.ts';
+import { executeRun } from '../src/runner/execute.ts';
 import {
   summarizePairedScores,
   summarizeRepeatability,
@@ -27,6 +29,8 @@ const version = z.string().regex(/^\d+\.\d+\.\d+$/);
 const name = z.string().trim().min(1);
 const count = z.number().int().nonnegative();
 const timestamp = z.iso.datetime({ offset: true });
+const stageName = z.enum(['calibration', 'heldout', 'private-holdout', 'reliability']);
+type Stage = z.infer<typeof stageName>;
 const route = z.object({ label: name, id: name, config: z.record(name, z.unknown()) });
 const runIdentity = z.object({
   benchmark_id: name,
@@ -48,6 +52,7 @@ const runMetadata = runIdentity.extend({
   mode: z.literal('live'),
   evidence: z.enum(['live_attempt', 'unexecuted']),
   grading_complete: z.boolean().optional(),
+  official_stage: stageName.optional(),
   git_revision: gitSha,
   git_dirty: z.literal(false),
 });
@@ -128,7 +133,7 @@ const judgeReviewSchema = z.strictObject({
   unresolved_critical_false_passes: z.literal(0),
 });
 
-const stages = ['calibration', 'heldout', 'private-holdout', 'reliability'] as const;
+const stages = stageName.options;
 const reliabilityFolders = [
   'reliability-run-1',
   'reliability-run-2',
@@ -167,6 +172,10 @@ function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8' });
 }
 
+function committedProtocol(revision: string, benchmarkVersion: string) {
+  return git('show', revision + ':evaluation/protocols/v' + benchmarkVersion + '.json');
+}
+
 function runSpec(metadata: z.infer<typeof runMetadata>) {
   const identity = runIdentity.parse(metadata);
   identity.providers = identity.providers.map((provider) => ({
@@ -190,6 +199,7 @@ function publicRunMetadata(metadata: z.infer<typeof runMetadata>) {
     mode,
     evidence,
     grading_complete,
+    official_stage,
     git_revision,
     git_dirty,
   } = metadata;
@@ -201,6 +211,7 @@ function publicRunMetadata(metadata: z.infer<typeof runMetadata>) {
     mode,
     evidence,
     grading_complete,
+    official_stage,
     git_revision,
     git_dirty,
   };
@@ -289,6 +300,19 @@ function publicCoverage(source: string) {
   );
 }
 
+function checkPublicStage(spec: z.infer<typeof runIdentity>, source: string) {
+  const coverage = publicCoverage(source);
+  requireThat(
+    spec.source_hashes.dataset === digest(source) &&
+      spec.session_count === coverage.size &&
+      spec.case_count ===
+        [...coverage.values()].flatMap((session) => session.turns).length &&
+      spec.case_coverage_sha256 === hashCaseCoverage(coverage),
+    'The public holdout must cover the entire checked-in dataset',
+  );
+  return coverage;
+}
+
 function freeze(root: string) {
   const plans = stages.map((stage) => {
     const output =
@@ -306,15 +330,7 @@ function freeze(root: string) {
     stages: Object.fromEntries(plans),
   });
   const publicSource = readFileSync('evaluation/datasets/golden/heldout.jsonl', 'utf8');
-  const coverage = publicCoverage(publicSource);
-  requireThat(
-    protocol.stages.heldout.source_hashes.dataset === digest(publicSource) &&
-      protocol.stages.heldout.session_count === coverage.size &&
-      protocol.stages.heldout.case_count ===
-        [...coverage.values()].flatMap((session) => session.turns).length &&
-      protocol.stages.heldout.case_coverage_sha256 === hashCaseCoverage(coverage),
-    'The public holdout preview must use the checked-in holdout',
-  );
+  checkPublicStage(protocol.stages.heldout, publicSource);
   matchProtocol(protocol.stages);
   process.stdout.write(JSON.stringify(protocol, null, 2) + '\n');
 }
@@ -378,7 +394,7 @@ function checkFiles(root: string) {
 
 function verifyMatrix(
   root: string,
-  phase: (typeof stages)[number],
+  phase: Stage,
   folder: string,
   spec: z.infer<typeof runIdentity>,
 ) {
@@ -452,62 +468,7 @@ function summarize(root: string) {
   };
 }
 
-export function verify(root: string) {
-  checkFiles(root);
-  requireThat(
-    readFileSync(join(root, 'README.md'), 'utf8').trim(),
-    'An official snapshot needs a report',
-  );
-  const release = releaseSchema.parse(readJson(root, 'release.json'));
-  requireThat(
-    basename(root) === 'v' + release.version,
-    'Snapshot directory must match the version',
-  );
-  const protocolBytes = readFileSync(join(root, 'protocol.json'));
-  const protocol = protocolSchema.parse(JSON.parse(protocolBytes.toString('utf8')));
-  requireThat(
-    digest(protocolBytes) === release.protocol_sha256,
-    'Protocol checksum does not match release metadata',
-  );
-  git('merge-base', '--is-ancestor', release.source_revision, 'HEAD');
-  requireThat(
-    git(
-      'show',
-      release.source_revision + ':evaluation/protocols/v' + release.version + '.json',
-    ) === protocolBytes.toString('utf8'),
-    'The run revision must contain the exact preregistered protocol',
-  );
-  requireThat(
-    protocol.stages.heldout.benchmark_version === release.version,
-    'Release and protocol versions differ',
-  );
-  const frozen = protocol.stages.heldout.source_hashes;
-  const sourceFiles = {
-    policy: 'evaluation/datasets/sonora_store_policy.md',
-    operational_database: 'evaluation/datasets/sonora_store_database.sqlite',
-    'evaluation/benchmark.json': 'evaluation/benchmark.json',
-    'evaluation/prompts/chat.json': 'evaluation/prompts/chat.json',
-    'evaluation/promptfooconfig.yaml': 'evaluation/promptfooconfig.yaml',
-    'src/assertions.cjs': 'src/assertions.cjs',
-    'package-lock.json': 'package-lock.json',
-  };
-  for (const [key, path] of Object.entries(sourceFiles)) {
-    const content = execFileSync('git', ['show', release.source_revision + ':' + path]);
-    requireThat(
-      frozen[key] === digest(content),
-      'Frozen source hash differs for ' + path,
-    );
-  }
-  const publicSource = git(
-    'show',
-    release.source_revision + ':evaluation/datasets/golden/heldout.jsonl',
-  );
-  requireThat(
-    protocol.stages.heldout.source_hashes.dataset === digest(publicSource),
-    'The regression run must use the public holdout at the frozen revision',
-  );
-  matchProtocol(protocol.stages);
-
+function checkLabelReview(root: string, protocol: z.infer<typeof protocolSchema>) {
   const labels = labelReviewSchema.parse(readJson(root, 'label-review.json'));
   for (const spec of Object.values(protocol.stages)) {
     for (const hash of [
@@ -520,12 +481,16 @@ export function verify(root: string) {
       );
     }
   }
-  const agreementPath = join(root, 'agreement.json');
-  const agreement = agreementSchema.parse(readJson(root, 'agreement.json'));
+  return Date.parse(labels.signed_at);
+}
+
+function checkJudgeReview(root: string, agreementFile: string) {
+  const agreementBytes = readFileSync(join(root, agreementFile));
+  const agreement = agreementSchema.parse(JSON.parse(agreementBytes.toString('utf8')));
   const judgeReview = judgeReviewSchema.parse(readJson(root, 'judge-review.json'));
   requireThat(
     agreement.review_set === judgeReview.review_set &&
-      digest(readFileSync(agreementPath)) === judgeReview.agreement_sha256 &&
+      digest(agreementBytes) === judgeReview.agreement_sha256 &&
       digest(readFileSync(join(root, 'calibration-run/comparison.json'))) ===
         judgeReview.calibration_comparison_sha256,
     'Judge review must identify the calibration evidence',
@@ -549,36 +514,149 @@ export function verify(root: string) {
     judgeReview.reviewed_core_false_passes === reviewedFalsePasses,
     'Every core false pass requires review',
   );
+  return Date.parse(judgeReview.signed_at);
+}
+
+function checkRunStart(
+  metadata: z.infer<typeof runMetadata>,
+  phase: Stage,
+  protocol: z.infer<typeof protocolSchema>,
+  labelsSignedAt: number,
+) {
+  requireThat(
+    metadata.evidence === 'live_attempt' &&
+      metadata.parameters.allowPaid === true &&
+      metadata.official_stage === phase &&
+      isDeepStrictEqual(runSpec(metadata), protocol.stages[phase]),
+    phase + ' must be an official paid run matching the frozen protocol',
+  );
+  const start = Date.parse(metadata.created_at);
+  requireThat(
+    start >= Date.parse(protocol.frozen_at) && start >= labelsSignedAt,
+    phase + ' must start after protocol freeze and label review',
+  );
+  return start;
+}
+
+function checkRunCompletion(
+  metadata: z.infer<typeof runMetadata>,
+  revision: string,
+  startedAt: number,
+) {
+  requireThat(
+    metadata.grading_complete &&
+      metadata.finished_at &&
+      metadata.git_revision === revision &&
+      Date.parse(metadata.finished_at) >= startedAt,
+    metadata.official_stage + ' must complete live grading at the frozen revision',
+  );
+  return Date.parse(metadata.finished_at);
+}
+
+function runOfficialStage(phase: Stage, root: string, args: string[]) {
+  const { options, prepared, metadata: preparedMetadata } = prepareRun(args);
+  const liveMetadata = { ...preparedMetadata, official_stage: phase };
+  const metadata = runMetadata.parse(liveMetadata);
+  const protocol = protocolSchema.parse(
+    JSON.parse(committedProtocol(metadata.git_revision, metadata.benchmark_version)),
+  );
+  matchProtocol(protocol.stages);
+  checkPublicStage(
+    protocol.stages.heldout,
+    git('show', metadata.git_revision + ':evaluation/datasets/golden/heldout.jsonl'),
+  );
+  const labels = checkLabelReview(root, protocol);
+  const start = checkRunStart(metadata, phase, protocol, labels);
+  if (phase !== 'calibration') {
+    const calibration = runMetadata.parse(
+      readJson(root, 'calibration-run/metadata.json'),
+    );
+    const calibrationStart = checkRunStart(
+      calibration,
+      'calibration',
+      protocol,
+      labels,
+    );
+    const calibrationEnd = checkRunCompletion(
+      calibration,
+      metadata.git_revision,
+      calibrationStart,
+    );
+    verifyMatrix(root, 'calibration', 'calibration-run', protocol.stages.calibration);
+    const judge = checkJudgeReview(root, 'judge-review/agreement.json');
+    requireThat(
+      calibrationEnd <= judge && judge <= start,
+      phase + ' must start after the completed calibration and signed judge review',
+    );
+  }
+  return executeRun(options, prepared, liveMetadata);
+}
+
+export function verify(root: string) {
+  checkFiles(root);
+  requireThat(
+    readFileSync(join(root, 'README.md'), 'utf8').trim(),
+    'An official snapshot needs a report',
+  );
+  const release = releaseSchema.parse(readJson(root, 'release.json'));
+  requireThat(
+    basename(root) === 'v' + release.version,
+    'Snapshot directory must match the version',
+  );
+  const protocolBytes = readFileSync(join(root, 'protocol.json'));
+  const protocol = protocolSchema.parse(JSON.parse(protocolBytes.toString('utf8')));
+  requireThat(
+    digest(protocolBytes) === release.protocol_sha256,
+    'Protocol checksum does not match release metadata',
+  );
+  git('merge-base', '--is-ancestor', release.source_revision, 'HEAD');
+  requireThat(
+    committedProtocol(release.source_revision, release.version) ===
+      protocolBytes.toString('utf8'),
+    'The run revision must contain the exact preregistered protocol',
+  );
+  requireThat(
+    protocol.stages.heldout.benchmark_version === release.version,
+    'Release and protocol versions differ',
+  );
+  const frozen = protocol.stages.heldout.source_hashes;
+  const sourceFiles = {
+    policy: 'evaluation/datasets/sonora_store_policy.md',
+    operational_database: 'evaluation/datasets/sonora_store_database.sqlite',
+    'evaluation/benchmark.json': 'evaluation/benchmark.json',
+    'evaluation/prompts/chat.json': 'evaluation/prompts/chat.json',
+    'evaluation/promptfooconfig.yaml': 'evaluation/promptfooconfig.yaml',
+    'src/assertions.cjs': 'src/assertions.cjs',
+    'package-lock.json': 'package-lock.json',
+  };
+  for (const [key, path] of Object.entries(sourceFiles)) {
+    const content = execFileSync('git', ['show', release.source_revision + ':' + path]);
+    requireThat(
+      frozen[key] === digest(content),
+      'Frozen source hash differs for ' + path,
+    );
+  }
+  const checkedInCoverage = checkPublicStage(
+    protocol.stages.heldout,
+    git('show', release.source_revision + ':evaluation/datasets/golden/heldout.jsonl'),
+  );
+  matchProtocol(protocol.stages);
+  const labelsSignedAt = checkLabelReview(root, protocol);
+  const judgeSignedAt = checkJudgeReview(root, 'agreement.json');
 
   let repeatCoverage: ReturnType<typeof publicCoverage> | undefined;
   const runs = new Set<string>();
   for (const [phase, folder] of runFolders) {
     const rawMetadata = readJson(root, folder + '/metadata.json');
     const metadata = runMetadata.parse(rawMetadata);
-    requireThat(
-      metadata.evidence === 'live_attempt' &&
-        metadata.parameters.allowPaid === true &&
-        metadata.grading_complete &&
-        metadata.finished_at &&
-        metadata.git_revision === release.source_revision &&
-        isDeepStrictEqual(runSpec(metadata), protocol.stages[phase]),
-      folder + ' must be a complete live run using the frozen protocol',
-    );
+    const start = checkRunStart(metadata, phase, protocol, labelsSignedAt);
+    const end = checkRunCompletion(metadata, release.source_revision, start);
     requireThat(
       isDeepStrictEqual(rawMetadata, publicRunMetadata(metadata)),
       folder + ' metadata must omit local paths and run internals',
     );
-    const start = Date.parse(metadata.created_at);
     requireThat(
-      start >= Date.parse(protocol.frozen_at) &&
-        start >= Date.parse(labels.signed_at) &&
-        Date.parse(metadata.finished_at) >= start,
-      folder + ' has invalid run or review timing',
-    );
-    requireThat(
-      phase === 'calibration'
-        ? Date.parse(judgeReview.signed_at) >= Date.parse(metadata.finished_at)
-        : start >= Date.parse(judgeReview.signed_at),
+      phase === 'calibration' ? judgeSignedAt >= end : start >= judgeSignedAt,
       folder + ' must follow the calibration review sequence',
     );
     requireThat(!runs.has(metadata.created_at), folder + ' must be a distinct run');
@@ -586,7 +664,7 @@ export function verify(root: string) {
     const coverage = verifyMatrix(root, phase, folder, protocol.stages[phase]);
     if (phase === 'heldout') {
       requireThat(
-        isDeepStrictEqual(coverage, publicCoverage(publicSource)),
+        isDeepStrictEqual(coverage, checkedInCoverage),
         'Public regression coverage must match the entire committed holdout',
       );
     }
@@ -610,9 +688,9 @@ function bundle(runRoot: string) {
   const releaseVersion = 'v' + reference.benchmark_version;
   const destination = join(officialResults, releaseVersion);
   requireThat(!existsSync(destination), 'Snapshot already exists: ' + destination);
-  const protocol = git(
-    'show',
-    reference.git_revision + ':evaluation/protocols/' + releaseVersion + '.json',
+  const protocol = committedProtocol(
+    reference.git_revision,
+    reference.benchmark_version,
   );
   const temp = mkdtempSync(join(officialResults, '.bundle-'));
   try {
@@ -705,16 +783,23 @@ function checkChanges(base: string) {
 
 if (import.meta.main) {
   try {
-    const [command, path] = process.argv.slice(2);
+    const [command, path, ...args] = process.argv.slice(2);
     if (command === 'freeze' && path) freeze(path);
     else if (command === 'summarize' && path)
       process.stdout.write(JSON.stringify(summarize(path), null, 2) + '\n');
     else if (command === 'bundle' && path) bundle(path);
+    else if (command === 'run-stage' && path && args[0])
+      process.exitCode = runOfficialStage(
+        stageName.parse(path),
+        args[0],
+        args.slice(1),
+      );
     else if (command === 'verify' && path) verify(path);
     else if (command === 'check-changes' && path) checkChanges(path);
     else
       throw new Error(
-        'Usage: benchmark:release <freeze | bundle | summarize | verify | check-changes> <run root | snapshot | base SHA>',
+        'Usage: benchmark:release <freeze | bundle | summarize | verify | check-changes> <run root | snapshot | base SHA>\n' +
+          'Use benchmark:workflow run-official to execute a frozen release stage.',
       );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

@@ -93,6 +93,8 @@ For a model decision, compare candidates on the same sessions, look at the disag
 
 First freeze the release-candidate prompt, data, tools, judge, rubrics, and model cohort after reviewing development cases. Keep the existing public holdout for the release check. Its small sample and public status limit the claims it can support. Use an independently maintained private set for a blind claim.
 
+For a publishable release, follow the official promotion procedure and use its `run-official` commands for calibration, both holdouts, and reliability. [Official promotion procedure](official-promotion.md)
+
 ```bash
 npm run benchmark:workflow -- run heldout --allow-paid "$run_root" "$judge" 560 "${models[@]}"
 npm run benchmark:workflow -- run reliability --allow-paid "$run_root" "$judge" 756 "${repeat_models[@]}"

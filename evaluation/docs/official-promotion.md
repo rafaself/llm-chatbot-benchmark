@@ -38,17 +38,33 @@ registry, and output paths. The private source file stays with its custodian.
 
 ## Collect the evidence
 
-After explicit approval for the paid ceilings, run calibration and complete the
-blinded review. A reviewer records the agreement results and adjudicates every
+Place the signed label review at `$run_root/label-review.json` before execution.
+After explicit approval for the previewed ceilings, use `run-official` with the
+same arguments as the preview. It checks the committed protocol against the
+prepared run before starting Promptfoo.
+
+```bash
+npm run benchmark:workflow -- run-official calibration --allow-paid "$run_root" "$judge" "$calibration_cap" "${calibration_models[@]}"
+```
+
+Complete the blinded review from the calibration run. A reviewer records the
+agreement results and adjudicates every
 false pass on answer quality or groundedness. The two core rubrics each require
 at least 85% agreement. Resolve any critical false pass before running the
 release holdouts or the three fresh reliability trials. If the judge or the
 reviewed cases change, freeze the revised protocol and repeat calibration.
+Place the signed review at `$run_root/judge-review.json` and the agreement at
+`$run_root/judge-review/agreement.json`. The other official stages require
+complete calibration and a passing review from the same frozen revision.
+
+```bash
+npm run benchmark:workflow -- run-official heldout --allow-paid "$run_root" "$judge" "$heldout_cap" "${models[@]}"
+npm run benchmark:workflow -- run-official private-holdout --allow-paid "$run_root" "$judge" "$private_cap" "${models[@]}"
+npm run benchmark:workflow -- run-official reliability --allow-paid "$run_root" "$judge" "$reliability_cap" "${repeat_models[@]}"
+```
 
 Keep the completed run folders under the same `$run_root`. Write the release
-report to `$run_root/README.md` and place the signed review records at
-`$run_root/label-review.json` and `$run_root/judge-review.json`. Write the
-agreement output to `$run_root/judge-review/agreement.json`.
+report to `$run_root/README.md`.
 
 The resulting bundle under `evaluation/official-results/v<version>/` contains
 the following files:

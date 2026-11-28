@@ -32,8 +32,10 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
     'package-lock.json',
     ...sourceFiles('src'),
   ];
-  const git = (...args: string[]) =>
-    spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).stdout?.trim();
+  const git = (...args: string[]) => {
+    const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+    return result.status === 0 ? result.stdout.trim() : undefined;
+  };
   const coverage = new Map(
     [...Map.groupBy(prepared.tests, (test) => test.metadata.conversationId)].map(
       ([id, turns]) => [
@@ -54,7 +56,7 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
         ? 'live_attempt'
         : 'fixture',
     git_revision: git('rev-parse', 'HEAD') || null,
-    git_dirty: Boolean(git('status', '--porcelain')),
+    git_dirty: git('status', '--porcelain') !== '',
     benchmark_id: benchmark.id,
     benchmark_version: benchmark.version,
     models: options.live ? prepared.selected : ['offline-fixture'],
