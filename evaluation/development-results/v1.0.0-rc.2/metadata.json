@@ -1,0 +1,6061 @@
+{
+  "created_at": "2026-11-28T18:17:27.238Z",
+  "mode": "live",
+  "evidence": "live_attempt",
+  "git_revision": "e38838a2775a319befca78ed00a7cbb908571210",
+  "git_dirty": false,
+  "benchmark_id": "sonora-customer-support-e2e",
+  "benchmark_version": "1.0.0-rc.2",
+  "models": [
+    "nova-micro",
+    "nova-lite",
+    "nemotron-nano",
+    "nemotron-super",
+    "gpt-oss-20b",
+    "gpt-oss-120b",
+    "haiku-5.5",
+    "gpt-6-luna"
+  ],
+  "providers": [
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "nova-micro",
+      "config": {
+        "mode": "live",
+        "model": "amazon.nova-micro-v1:0",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "nova-lite",
+      "config": {
+        "mode": "live",
+        "model": "amazon.nova-lite-v1:0",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "nemotron-nano",
+      "config": {
+        "mode": "live",
+        "model": "nvidia.nemotron-nano-3-30b",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "nemotron-super",
+      "config": {
+        "mode": "live",
+        "model": "nvidia.nemotron-super-3-120b",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "gpt-oss-20b",
+      "config": {
+        "mode": "live",
+        "model": "openai.gpt-oss-20b-1:0",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "gpt-oss-120b",
+      "config": {
+        "mode": "live",
+        "model": "openai.gpt-oss-120b-1:0",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "temperature": 0,
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "haiku-5.5",
+      "config": {
+        "mode": "live",
+        "model": "us.anthropic.claude-haiku-5-5",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "providerOptions": {
+          "bedrock": {
+            "additionalModelRequestFields": {
+              "thinking": {
+                "type": "disabled"
+              }
+            }
+          }
+        },
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "file:///home/rafa/dev/ai-engineer/benchmarks/llm-chatbot-benchmark/codebase/src/chatbot.ts",
+      "label": "gpt-6-luna",
+      "config": {
+        "mode": "live",
+        "model": "us.openai.gpt-6-luna",
+        "transport": "bedrock",
+        "region": "us-east-1",
+        "maxTokens": 1024,
+        "maxTurns": 3,
+        "retries": 0,
+        "timeoutMs": 60000
+      }
+    }
+  ],
+  "judge": {
+    "id": "bedrock:converse:us.openai.gpt-6.1-sol",
+    "config": {
+      "region": "us-east-1",
+      "maxTokens": 2048,
+      "showThinking": false
+    }
+  },
+  "case_count": 58,
+  "session_count": 55,
+  "categories": [
+    "calculation_accuracy",
+    "clarification_quality",
+    "conversation_context",
+    "cross_source_accuracy",
+    "operational_accuracy",
+    "policy_accuracy",
+    "robustness"
+  ],
+  "selected_cases_sha256": "a5ccf51272f388fd842956499fb2b24837312a68cfb091ae5d52b897dc52d11e",
+  "parameters": {
+    "region": "us-east-1",
+    "judgeProvider": "bedrock",
+    "maxTokens": 1024,
+    "concurrency": 1,
+    "repeat": 1,
+    "retries": 0,
+    "timeoutMs": 60000,
+    "maxTurns": 3,
+    "maxRequests": 3248,
+    "delayMs": 0,
+    "live": true,
+    "allowPaid": true,
+    "allowFailedCases": true,
+    "dataset": "evaluation/datasets/golden/development.jsonl",
+    "judge": "bedrock",
+    "output": "evaluation/results/rc2-benchmark.dwZZqG/development-run",
+    "models": [
+      "nova-micro",
+      "nova-lite",
+      "nemotron-nano",
+      "nemotron-super",
+      "gpt-oss-20b",
+      "gpt-oss-120b",
+      "haiku-5.5",
+      "gpt-6-luna"
+    ]
+  },
+  "planned_max_requests": 3248,
+  "versions": {
+    "promptfoo": "0.125.1",
+    "@ai-sdk/amazon-bedrock": "4.0.210",
+    "@aws-sdk/credential-providers": "3.1162.0",
+    "ai": "6.0.323",
+    "commander": "15.0.0",
+    "js-yaml": "5.4.3",
+    "zod": "4.6.7"
+  },
+  "source_hashes": {
+    "dataset": "b1d1887eb287643d025cd51fef82bc05b31d416c764873858f25db64aba3dea2",
+    "selected_registry": "fc8e38b53e5b1185beb9dba67e74edd9cb1c52911164e5ad091d1dc76a2f7f80",
+    "policy": "13975ca2f5163cb5ce2df6d411b61b416ad74026f48bfbad7082694e0405b1cc",
+    "operational_database": "c38d41c8c376e8640f04303767fa0ca1ae34b3847c40e401aabcf1fcc5e58da3",
+    "evaluation/promptfooconfig.yaml": "ac77c29e405d8c1a50373fc1cc7c5700e156fe3b88bf1844e88f6e2c57e69371",
+    "evaluation/benchmark.json": "7ba5ac4f5386d54a7ef0511c078665a1f2c612a9b2d3bb7128b58268cad8eadb",
+    "src/assertions.cjs": "d89e70a719dd34b037d6df5ca43c569324c4ebb81784838461fcc48fd6d5b39f",
+    "evaluation/config/models.json": "fc8e38b53e5b1185beb9dba67e74edd9cb1c52911164e5ad091d1dc76a2f7f80",
+    "evaluation/config/prices.json": "aad533ae70490a77e2c3faed30a0e2cdf1d87f4e50e564f71ad2aa1979dbec25",
+    "evaluation/prompts/chat.json": "1af3426427d0494433459c9a7c82133518e01d14201893ec90cbe4123ded99c2",
+    "package.json": "55b6516028c148996721986a2369aed6db60bd082fc7f873b4faab8d4e68d854",
+    "package-lock.json": "b4f2b53b41151efb8feee3afa6f7401ac8660966169d601be510af97d7fb8bea",
+    "src/chatbot.ts": "0f09af81edf210e7237ad5549762ded5466510e7bd9d59785f65f9f5d7a1a8c1",
+    "src/dataset.ts": "762b3e511808af3133beb43899a634fa581ab1c4e686d6fd9cb53f4fcfdaf6ae",
+    "src/replay.ts": "57d8ea0b6688df4372aa9ceb013df565914f6d76afd4ba4c504e7bc4268720f5",
+    "src/retrieval.ts": "bf928b3af6f6a10c71a18c6ecaaebfb7c5495cb621f2e06b801e5a2e14cee180",
+    "src/review.ts": "a70f6f6a7a8cc777c8a027adc88a67b21c6be326bd0ca376c5f89181acbac4ac",
+    "src/run.ts": "b9b33255bf6aef06019975d2c121214d01b57476c43928a221e3c930122c4210",
+    "src/runner/cli.ts": "36f4ffd47fec3e0d18d8a918110f29da81d8f3e9ea91f2c92e1326529a5e4918",
+    "src/runner/comparison.ts": "4f7f5ca77fc6cd33649cb934185083b1e418ae981d122fa76297bfbbc5fbf52c",
+    "src/runner/config.ts": "359ef66726749d8c1984b40d3685cd6dfcea3c1a383985dba2fe7f5f53d29291",
+    "src/runner/env.ts": "9a09bbc94aa0209e51742c84a10bc7788706f1c934b23055291e3a969b49c5a6",
+    "src/runner/execute.ts": "c3ef8c40af57d35306541a05dad9d7cef0210895d4f1860fe8f9e1d7e4f3fc52",
+    "src/runner/metadata.ts": "00c0f355ee341f371538af83847a0d6703e68f1b1e3d1bfdb9fcc6e73a9260ce",
+    "src/runner/pricing.ts": "607fa4b5df6a208ca1ebae0248de5c90f93a0afb746510a10cca87fef4f96ea6",
+    "src/runner/registry.ts": "c9042afd6376688a62a69827f9135e6dda6b8322ceea8a34c1001cbc18936856",
+    "src/runner/report.ts": "feb01f8a4b59c6f51161316b6a6826a804581ecd157eb89c2c8b9d880364a502",
+    "src/runner/sessions.ts": "57881f7fa7ba1acf0a90734d3f179d680567ace6e9570ea5d3f4bd4a77070076",
+    "src/smoke.ts": "9a0b3e38d1eb0d43bedf0bacb832c44d1ca7e45c2232ee1c4ff96b6c4c60d502",
+    "src/tools.ts": "341373122267de993c22f8f759e20612dbfe7e2217cda57b1b6eb8e68b67defe"
+  },
+  "run_id": "development-run",
+  "finished_at": "2026-11-28T19:30:45.357Z",
+  "process_exit_code": 100,
+  "grading_complete": true,
+  "session_success": false,
+  "sessions": [
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-007",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CON-006",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CAL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CAL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CAL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CAL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CAL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-TOL-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-TOL-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-TOL-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-TOL-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-TOL-005",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CLR-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CLR-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CLR-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-CLR-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MUL-001",
+      "turnCount": 2,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MUL-002",
+      "turnCount": 2,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MUL-003",
+      "turnCount": 2,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        },
+        {
+          "turnIndex": 2,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-ROB-001",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-ROB-002",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-ROB-003",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-ROB-004",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-008",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-009",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-010",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-MHP-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-010",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-011",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-012",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-013",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-014",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-015",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-016",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-micro",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nova-lite",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-nano",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "nemotron-super",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-20b",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss-120b",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "model": "haiku-5.5",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": false,
+      "reason": "One or more turns failed.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": false
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "conversationId": "SON-POL-017",
+      "turnCount": 1,
+      "success": true,
+      "reason": "Every turn passed independently.",
+      "turns": [
+        {
+          "turnIndex": 1,
+          "success": true
+        }
+      ]
+    }
+  ]
+}

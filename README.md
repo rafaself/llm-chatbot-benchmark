@@ -8,9 +8,12 @@ policy, product and order data, tools, and evaluation settings.
 
 ---
 
-**Latest official snapshot:** v0.0.1. The next scoring definition is packaged as
-v1.0.0-rc.2. Follow the [benchmark release runbook](evaluation/docs/runbook.md)
-for judge calibration, candidate selection, held-out evaluation, and repeatability.
+**Latest development results:** [v1.0.0-rc.2](evaluation/development-results/v1.0.0-rc.2/).
+GPT-6 Luna led the eight-model run with **53 of 55 sessions resolved**.
+
+**Latest official snapshot:** [v0.0.1](evaluation/official-results/v0.0.1/).
+Follow the [benchmark release runbook](evaluation/docs/runbook.md) for judge
+calibration, candidate selection, held-out evaluation, and repeatability.
 
 ---
 
@@ -74,13 +77,21 @@ format and dataset guidance.
 
 ## Results and versions
 
-Timestamped run output is written to the ignored
-`evaluation/results/<timestamp>/` directory. Official snapshots are stored
-separately under `evaluation/official-results/v<version>/`.
+Run output is written to the ignored `evaluation/results/` directory.
+Published development snapshots are stored under
+`evaluation/development-results/v<version>/`. Official snapshots are stored
+under `evaluation/official-results/v<version>/`.
 
-**Latest official run — `2026-11-08T16-31-21.751Z` (v0.0.1):** 10 models,
+**Latest development run (v1.0.0-rc.2, November 28, 2026)** evaluated eight
+models on 55 development sessions each. It recorded 464 attempted turns and
+zero provider or grader errors. The estimated cost was $2.73. GPT-6.1 Sol
+graded all eight candidates and served only as the judge.
+[Session comparison](evaluation/development-results/v1.0.0-rc.2/comparison.md) ·
+[Latency and cost](evaluation/development-results/v1.0.0-rc.2/stats.md)
+
+**Latest official run (v0.0.1, November 8, 2026)** evaluated 10 models across
 580 attempted turns (307 passed, 271 failed, 2 provider errors), 1 h 32 min
-42 s, and an estimated combined cost of $3.869.
+42 s of elapsed time, and an estimated combined cost of $3.869.
 
 **Winner by turn pass rate: `gpt-6-luna` — 57/58 passes (98.3%).**
 

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "classification": "development",
+  "benchmark": {
+    "id": "sonora-customer-support-e2e",
+    "version": "1.0.0-rc.2"
+  },
+  "run": {
+    "id": "development-run",
+    "started_at": "2026-11-28T18:17:27.238Z",
+    "finished_at": "2026-11-28T19:30:45.357Z",
+    "git_revision": "e38838a2775a319befca78ed00a7cbb908571210"
+  },
+  "evaluation": {
+    "dataset": "evaluation/datasets/golden/development.jsonl",
+    "dataset_sha256": "b1d1887eb287643d025cd51fef82bc05b31d416c764873858f25db64aba3dea2",
+    "selected_cases_sha256": "a5ccf51272f388fd842956499fb2b24837312a68cfb091ae5d52b897dc52d11e",
+    "models": [
+      "nova-micro",
+      "nova-lite",
+      "nemotron-nano",
+      "nemotron-super",
+      "gpt-oss-20b",
+      "gpt-oss-120b",
+      "haiku-5.5",
+      "gpt-6-luna"
+    ],
+    "judge": {
+      "id": "bedrock:converse:us.openai.gpt-6.1-sol",
+      "config": {
+        "region": "us-east-1",
+        "maxTokens": 2048,
+        "showThinking": false
+      }
+    },
+    "sessions_per_model": 55,
+    "turns_per_model": 58,
+    "independent_label_review": false,
+    "human_judge_calibration": false,
+    "holdout": false
+  },
+  "results": {
+    "complete": true,
+    "resolved_sessions": 268,
+    "planned_sessions": 440,
+    "passed_turns": 284,
+    "planned_turns": 464,
+    "provider_errors": 0,
+    "grader_errors": 0,
+    "wall_clock_ms": 4395876,
+    "planned_request_ceiling": 3248,
+    "recorded_requests": {
+      "assistant": 898,
+      "judge": 1392,
+      "total": 2290
+    },
+    "estimated_usd": {
+      "assistant": 0.250125,
+      "judge": 2.480356,
+      "total": 2.730481
+    }
+  },
+  "artifacts": {
+    "manifest": "SHA256SUMS",
+    "raw_result": "result.json.gz",
+    "uncompressed_result_sha256": "2f47560cd9f0d438d0b311bb8ec815b39783755ca133130fedb75b0c04cc7f2c"
+  }
+}
