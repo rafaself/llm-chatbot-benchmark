@@ -48,6 +48,21 @@ test('a finished tool call without an answer stays unfinished', () => {
   assert.match(stalled.error ?? '', /tool-calls/);
 });
 
+test('an SDK error cannot recover as a missing-identifier clarification', () => {
+  assert.match(
+    resolveTurn({
+      text: '',
+      finishReason: 'error',
+      calls: [{ name: 'lookup_order', args: { order_id: '' }, invalid: true }],
+    }).error ?? '',
+    /\(error\)/,
+  );
+  assert.equal(
+    needsAnswerRecovery({ text: '', finishReason: 'error', hasEvidence: true }),
+    false,
+  );
+});
+
 test('an unfinished tool loop needs a separate answer call', () => {
   assert.equal(
     needsAnswerRecovery({ text: '', finishReason: 'tool-calls', hasEvidence: true }),

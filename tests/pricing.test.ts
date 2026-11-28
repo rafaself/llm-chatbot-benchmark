@@ -45,10 +45,8 @@ test('US Bedrock rates price short context, cache, and long aggregates', () => {
   assert.equal(judge.usd, 0.0033);
   assert.equal(priceUsage({ prompt: 10, completion: 1 }, 'bedrock:missing').usd, null);
   assert.equal(
-    priceUsage(
-      { prompt: 1_000_000, completion: 0 },
-      'bedrock:amazon.nova-micro-v1:0',
-    ).usd,
+    priceUsage({ prompt: 1_000_000, completion: 0 }, 'bedrock:amazon.nova-micro-v1:0')
+      .usd,
     0.035,
   );
   assert.equal(

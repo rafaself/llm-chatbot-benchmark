@@ -2,3 +2,5 @@ node_modules/
 evaluation/results/
 .promptfoo/
 package-lock.json
+# Promptfoo renders Nunjucks before parsing this file as JSON.
+evaluation/prompts/chat.json

@@ -1,6 +1,11 @@
 export interface SessionTurnResult {
   success?: boolean;
   provider?: { id?: string; label?: string };
+  vars?: {
+    expected_answer?: string;
+    required_facts?: string[];
+    forbidden_claims?: string[];
+  };
   prompt?: { raw?: string };
   response?: {
     error?: string;
@@ -12,8 +17,18 @@ export interface SessionTurnResult {
     turnIndex?: number;
     turnCount?: number;
     model_id?: string;
+    case_id?: string;
+    category?: string;
+    model_failure?: string;
   };
-  gradingResult?: { componentResults?: unknown[] };
+  gradingResult?: {
+    componentResults?: Array<{
+      assertion?: { metric?: string };
+      pass?: boolean;
+      reason?: string;
+      metadata?: { graderError?: boolean };
+    }>;
+  };
 }
 
 export interface SessionScore {
@@ -34,6 +49,7 @@ export function modelNameForRow(row: Pick<SessionTurnResult, 'provider' | 'metad
 }
 
 export function assistantText(turn: SessionTurnResult) {
+  if (turn.metadata?.model_failure) return '';
   const output = turn.response?.conversationOutput;
   if (typeof output === 'string' && output.trim()) return output;
   const answer = turn.response?.output;

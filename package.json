@@ -13,8 +13,8 @@
     "preview": "node src/run.ts --live --prepare-only",
     "smoke": "node src/run.ts --smoke",
     "lint": "eslint src tests",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/*.test.ts\" \"*.json\" \"*.yaml\" \"evaluation/{config,prompts}/*.json\" \"evaluation/*.yaml\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"tests/*.test.ts\" \"*.json\" \"*.yaml\" \"evaluation/{config,prompts}/*.json\" \"evaluation/*.yaml\"",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/*.test.ts\" \"*.json\" \"evaluation/config/*.json\" \"evaluation/*.yaml\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/*.test.ts\" \"*.json\" \"evaluation/config/*.json\" \"evaluation/*.yaml\"",
     "typecheck": "tsc --noEmit",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "test": "node --experimental-strip-types --test tests/*.test.ts"

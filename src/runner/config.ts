@@ -124,9 +124,7 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
       return assertion;
     return {
       ...assertion,
-      value:
-        'file://' +
-        join(ROOT, assertion.value.slice('file://../'.length)),
+      value: 'file://' + join(ROOT, assertion.value.slice('file://../'.length)),
     };
   });
   config.defaultTest = {

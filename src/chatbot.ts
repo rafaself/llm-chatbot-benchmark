@@ -13,7 +13,9 @@ export function needsAnswerRecovery(input: {
   hasEvidence: boolean;
 }): boolean {
   return (
-    input.hasEvidence && (input.finishReason === 'tool-calls' || !input.text.trim())
+    input.finishReason !== 'error' &&
+    input.hasEvidence &&
+    (input.finishReason === 'tool-calls' || !input.text.trim())
   );
 }
 
@@ -146,10 +148,15 @@ export default class ChatbotProvider {
           invalid: Boolean(call.invalid),
         })),
       });
-      const toolCalls = calls.map((call) => ({
-        name: call.toolName,
-        args: call.input,
-      }));
+      const toolCalls = result.steps.flatMap((step) => {
+        const completed = new Set(step.toolResults.map((result) => result.toolCallId));
+        return step.toolCalls.map((call) => ({
+          name: call.toolName,
+          args: call.input,
+          executed: !call.invalid && completed.has(call.toolCallId),
+        }));
+      });
+      const modelFailure = finishReason === 'error' ? undefined : outcome.error;
       const documents = trace.searches.flatMap((search) => search.documents);
       const uniqueDocuments = [
         ...new Map(documents.map((doc) => [doc.id, doc])).values(),
@@ -159,7 +166,13 @@ export default class ChatbotProvider {
       const priorDocuments = priorTurns.flatMap((turn) =>
         (turn.metadata?.searches ?? []).flatMap((search) => search.documents),
       );
+      const transcript = conversation.filter((message) => message.role !== 'system');
+      const answerPayload = JSON.stringify({
+        conversation: transcript,
+        answer: outcome.text,
+      });
       const groundingPayload = JSON.stringify({
+        conversation: transcript,
         answer: outcome.text,
         policy_evidence: uniqueDocuments.map(({ id, title, content }) => ({
           id,
@@ -177,6 +190,8 @@ export default class ChatbotProvider {
       return {
         output: {
           answer: outcome.text,
+          ...(modelFailure ? { model_failure: modelFailure } : {}),
+          answer_payload: answerPayload,
           tool_calls: toolCalls,
           actual_tool: outcome.error
             ? '__malformed__'
@@ -187,7 +202,7 @@ export default class ChatbotProvider {
           grounding_payload: groundingPayload,
         },
         // Promptfoo replays this text as the next turn's assistant message.
-        ...(outcome.text && !outcome.error ? { conversationOutput: outcome.text } : {}),
+        conversationOutput: outcome.text,
         ...(!offline
           ? {
               tokenUsage: {
@@ -204,6 +219,7 @@ export default class ChatbotProvider {
           evidence: offline ? 'fixture' : 'live',
           model_id: model.modelId,
           finish_reason: finishReason,
+          ...(modelFailure ? { model_failure: modelFailure } : {}),
           latency_ms: Math.round(performance.now() - started),
           searches: trace.searches,
           observations: trace.observations,
@@ -218,7 +234,7 @@ export default class ChatbotProvider {
             }),
           ),
         },
-        ...(outcome.error ? { error: outcome.error } : {}),
+        ...(outcome.error && !modelFailure ? { error: outcome.error } : {}),
       };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };

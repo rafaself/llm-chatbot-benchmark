@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { policySectionIds } from './retrieval.ts';
 
+const toolName = z.enum(['search_policy', 'lookup_order', 'lookup_product']);
 const toolExpectation = z.strictObject({
-  name: z.enum(['search_policy', 'lookup_order', 'lookup_product']),
+  name: toolName,
   arguments: z
     .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
     .optional(),
@@ -17,6 +18,7 @@ const turnSchema = z.strictObject({
     required_facts: z.array(z.string().trim().min(1)).min(1),
     forbidden_claims: z.array(z.string().trim().min(1)).default([]),
     tools: z.array(toolExpectation).default([]),
+    forbidden_tools: z.array(toolName).default([]),
   }),
   retrieval: z.strictObject({
     relevant_sections: z.array(z.string().regex(/^\d+\.\d+$/)).default([]),
@@ -56,7 +58,6 @@ export const contextSessionPath = fileURLToPath(
 export const scopeDatasetPath = fileURLToPath(
   new URL('../evaluation/datasets/golden/scope.jsonl', import.meta.url),
 );
-
 export interface EvalTurn {
   vars: {
     id: string;
@@ -71,6 +72,7 @@ export interface EvalTurn {
       name: string;
       arguments?: Record<string, string | number | boolean> | undefined;
     }>;
+    forbidden_tools?: string[];
     relevant_sections: string[];
     expected_category: string;
   };
@@ -102,6 +104,13 @@ export function loadDataset(path = developmentDatasetPath, categories: string[] 
       if (new Set(turnIds).size !== turnIds.length)
         throw new Error('Duplicate turn ID in session: ' + item.id);
       return item.turns.map((turn, turnIndex) => {
+        if (
+          turn.expected.tools.some(({ name }) =>
+            turn.expected.forbidden_tools.includes(name),
+          )
+        ) {
+          throw new Error('A tool cannot be required and forbidden on turn ' + turn.id);
+        }
         if (seenTurns.has(turn.id)) throw new Error('Duplicate turn ID: ' + turn.id);
         if (turn.id !== item.id + '-T' + String(turnIndex + 1).padStart(2, '0')) {
           throw new Error('Turn ID must be sequential for its session: ' + turn.id);
@@ -123,6 +132,9 @@ export function loadDataset(path = developmentDatasetPath, categories: string[] 
             required_facts: turn.expected.required_facts,
             forbidden_claims: turn.expected.forbidden_claims,
             expected_tools: turn.expected.tools,
+            ...(turn.expected.forbidden_tools.length
+              ? { forbidden_tools: turn.expected.forbidden_tools }
+              : {}),
             relevant_sections: turn.retrieval.relevant_sections,
             expected_category: item.category,
           },

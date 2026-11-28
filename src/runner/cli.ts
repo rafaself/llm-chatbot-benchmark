@@ -14,6 +14,7 @@ export interface RunnerOptions {
   region: string;
   judgeProvider: 'bedrock' | 'openai';
   allowUnverifiedTools?: boolean;
+  allowFailedCases?: boolean;
   maxTokens: number;
   temperature?: number;
   concurrency: number;
@@ -55,6 +56,10 @@ function createProgram(region: string) {
         .default('bedrock'),
     )
     .option('--allow-unverified-tools', 'Allow an unverified model tool route')
+    .option(
+      '--allow-failed-cases',
+      'Succeed when the live run produced an outcome for all cases, regardless of scores',
+    )
     .option('--max-tokens <n>', 'Output token limit', positive, 1024)
     .option('--temperature <n>', 'Override supported model temperatures', (value) =>
       z.coerce.number().min(0).max(1).parse(value),

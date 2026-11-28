@@ -45,9 +45,14 @@ test(
       for (const row of rows) {
         assert.equal(row.metadata?.conversationId, 'SON-CTX-001');
         assert.equal(row.success, true);
-        assert.equal(row.gradingResult?.componentResults?.length, 5);
+        assert.equal(row.gradingResult?.componentResults?.length, 6);
       }
       assert.deepEqual(conversationPropagationFailures(rows), []);
+      const firstOutput = rows[0]?.response?.output as
+        { tool_calls?: unknown[] } | undefined;
+      assert.deepEqual(firstOutput?.tool_calls, [
+        { name: 'lookup_order', args: { order_id: 'SON-1042' }, executed: true },
+      ]);
       assert.equal(
         JSON.parse(readFileSync(join(output, 'sessions.json'), 'utf8')).success,
         true,

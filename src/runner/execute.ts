@@ -18,6 +18,7 @@ import {
   renderBenchmarkReport,
 } from './report.ts';
 import { readEvalRows, scoreSessions } from './sessions.ts';
+import { compareModels, renderComparison } from './comparison.ts';
 
 export function executeRun<
   T extends {
@@ -95,6 +96,14 @@ export function executeRun<
     ? (JSON.parse(readFileSync(resultPath, 'utf8')) as unknown)
     : undefined;
   const rows = parsed ? readEvalRows(parsed) : [];
+  const comparison = parsed
+    ? compareModels(
+        rows,
+        prepared.tests,
+        options.live ? prepared.selected : ['offline-fixture'],
+        options.live ? 'live' : 'fixture',
+      )
+    : undefined;
   const sessions = rows.length ? scoreSessions(rows, { byModel: true }) : [];
   const summary = parsed ? summarizeCosts(rows, prepared.judge.id) : undefined;
   const durationMs = parsed ? durationFromPromptfooResult(parsed) : null;
@@ -113,12 +122,17 @@ export function executeRun<
       sessions,
     });
   }
+  if (comparison) {
+    save('comparison.json', comparison);
+    writeFileSync(join(output, 'comparison.md'), renderComparison(comparison));
+  }
   const sessionFailed = sessions.some((session) => !session.success);
   const processExitCode = result.status ?? 1;
   save('metadata.json', {
     ...runMetadata,
     finished_at: new Date().toISOString(),
     process_exit_code: processExitCode,
+    grading_complete: comparison?.complete ?? false,
     startup_error: result.error?.message,
     ...(sessions.length
       ? {
@@ -143,6 +157,15 @@ export function executeRun<
     console.log(renderBenchmarkConsoleReport(report));
   }
   if (result.error) throw result.error;
+  if (
+    options.live &&
+    options.allowFailedCases &&
+    (processExitCode === 0 || processExitCode === 100)
+  ) {
+    if (comparison?.complete) return 0;
+    console.error('Outcome matrix incomplete. Inspect comparison.json and run.log.');
+    return 1;
+  }
   if (processExitCode !== 0) return processExitCode;
   return sessionFailed ? 1 : 0;
 }

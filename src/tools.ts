@@ -46,7 +46,8 @@ export function resolveTurn(input: {
     input.calls.every(
       (call) => call.invalid && missingRequiredIdentifier(call.name, call.args),
     );
-  if (onlyMissingIdentifiers) return { text: text || missingIdentifierReply };
+  if (onlyMissingIdentifiers && input.finishReason !== 'error')
+    return { text: text || missingIdentifierReply };
   return {
     text,
     error: 'Invalid or unfinished response (' + input.finishReason + ')',

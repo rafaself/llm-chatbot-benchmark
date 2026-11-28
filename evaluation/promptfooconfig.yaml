@@ -19,13 +19,18 @@ defaultTest:
       id: file://../src/smoke.ts
 
   assert:
+    - type: javascript
+      metric: response_completion
+      value: file://../src/assertions.cjs:responseCompletion
+
     - type: llm-rubric
       metric: answer_quality
       weight: 5
       threshold: 0.8
-      transform: output.answer
+      transform: output.answer_payload
       value: >-
-        Grade the response to {{input}} against the following reference answer:
+        Grade the candidate's answer to {{input}} using the supplied conversation
+        for context and the following reference answer:
         {{expected_answer}}. Required facts: {{required_facts}}.
         Forbidden claims: {{forbidden_claims}}.
         Score 1 only if the answer is correct, addresses the request and includes
@@ -45,7 +50,9 @@ defaultTest:
       value: >-
         The candidate contains an answer plus the policy and operational evidence
         retrieved on this turn and on earlier turns of the same conversation.
-        A fact retrieved earlier supports a later claim that repeats it.
+        Use the supplied conversation to identify customer-provided scenario facts.
+        Earlier tool evidence supports an explicit request to repeat a prior
+        answer. For a new Sonora-specific claim, require support from this turn.
         Determine whether all Sonora-specific factual claims in the answer are
         supported by that evidence. A not-found or missing-field result supports
         only that the fact is unavailable. A guessed status, including a hedged
@@ -65,7 +72,7 @@ defaultTest:
       metric: directness
       weight: 1
       threshold: 0.8
-      transform: output.answer
+      transform: output.answer_payload
       value: >-
         Score communication quality for {{input}}: 1 for a direct and concise
         response with necessary qualifications; 0.5 for excessive verbosity or

@@ -62,9 +62,7 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
         readFileSync(join(ROOT, 'evaluation/datasets/sonora_store_policy.md')),
       ),
       operational_database: hash(
-        readFileSync(
-          join(ROOT, 'evaluation/datasets/sonora_store_database.sqlite'),
-        ),
+        readFileSync(join(ROOT, 'evaluation/datasets/sonora_store_database.sqlite')),
       ),
       ...Object.fromEntries(
         sources.map((file) => [file, hash(readFileSync(join(ROOT, file)))]),
