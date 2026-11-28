@@ -5,6 +5,51 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { verify } from '../scripts/benchmark-release.ts';
+import { hashCaseCoverage } from '../src/runner/coverage.ts';
+
+test('case coverage binds session IDs, categories, and ordered turns', () => {
+  const first = { category: 'returns', turns: ['t1', 't2'] };
+  const second = { category: 'orders', turns: ['t3'] };
+  const hash = hashCaseCoverage(
+    new Map([
+      ['s1', first],
+      ['s2', second],
+    ]),
+  );
+  assert.equal(
+    hash,
+    hashCaseCoverage(
+      new Map([
+        ['s2', second],
+        ['s1', first],
+      ]),
+    ),
+  );
+  for (const changedFirst of [
+    { ...first, category: 'orders' },
+    { ...first, turns: ['t1', 't4'] },
+    { ...first, turns: ['t2', 't1'] },
+  ]) {
+    assert.notEqual(
+      hash,
+      hashCaseCoverage(
+        new Map([
+          ['s1', changedFirst],
+          ['s2', second],
+        ]),
+      ),
+    );
+  }
+  assert.notEqual(
+    hash,
+    hashCaseCoverage(
+      new Map([
+        ['s3', first],
+        ['s2', second],
+      ]),
+    ),
+  );
+});
 
 test('official promotion rejects raw private traces even with a valid checksum', () => {
   const temp = mkdtempSync(join(tmpdir(), 'sonora-release-'));

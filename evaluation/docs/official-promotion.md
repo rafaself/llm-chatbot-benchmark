@@ -31,7 +31,9 @@ npm run --silent benchmark:release -- freeze "$run_root" > evaluation/protocols/
 Commit the protocol ahead of the live release runs. The official artifacts
 must point to a clean run revision containing that exact protocol. Freeze
 captures the resolved routes, judge settings, request ceilings, selected-case
-hashes, shared source hashes, and per-stage datasets. It omits local dataset,
+hashes, shared source hashes, and per-stage datasets. It also commits to the
+session IDs, categories, and ordered turn IDs for each stage, so the verifier
+can check coverage using the published outcomes. It omits local dataset,
 registry, and output paths. The private source file stays with its custodian.
 
 ## Collect the evidence
@@ -83,8 +85,7 @@ npm run benchmark:release -- verify evaluation/official-results/v1.0.0
 Publish only after this passes. It checks the committed protocol, source files,
 review and calibration records, case coverage, exact serving configurations,
 three distinct repeat trials, the recomputed scorecard, and artifact checksums.
-Keep raw private
-questions, gold answers, and logs outside the public snapshot. In the report,
+Keep raw private questions, gold answers, and logs outside the public snapshot. In the report,
 include the paired outcome counts and uncertainty from the common sessions,
 along with per-category denominators and repeat success. For each pair, the
 scorecard reports the resolution-rate difference with a conservative 95%

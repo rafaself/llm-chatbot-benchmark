@@ -7,6 +7,7 @@ import benchmark from '../../evaluation/benchmark.json' with { type: 'json' };
 import { workflowDatasetPath } from '../dataset.ts';
 import type { RunnerOptions } from './cli.ts';
 import { ROOT, sessionCount, type PreparedRun } from './config.ts';
+import { hashCaseCoverage } from './coverage.ts';
 
 export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
   const hash = (data: string | Buffer) =>
@@ -33,6 +34,17 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
   ];
   const git = (...args: string[]) =>
     spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).stdout?.trim();
+  const coverage = new Map(
+    [...Map.groupBy(prepared.tests, (test) => test.metadata.conversationId)].map(
+      ([id, turns]) => [
+        id,
+        {
+          category: turns[0]?.metadata.category ?? 'unknown',
+          turns: turns.map((turn) => turn.vars.id),
+        },
+      ],
+    ),
+  );
   return {
     created_at: new Date().toISOString(),
     mode: options.live ? 'live' : 'smoke',
@@ -54,6 +66,7 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
       ...new Set(prepared.tests.map((test) => test.vars.expected_category)),
     ].sort(),
     selected_cases_sha256: hash(JSON.stringify(prepared.tests)),
+    case_coverage_sha256: hashCaseCoverage(coverage),
     parameters: options,
     planned_max_requests: prepared.plannedRequests,
     versions: { promptfoo: pkg.devDependencies.promptfoo, ...pkg.dependencies },

@@ -4,6 +4,7 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { hashCaseCoverage } from '../src/runner/coverage.ts';
 import {
   summarizePairedScores,
   summarizeRepeatability,
@@ -24,6 +25,7 @@ const runIdentity = z.object({
   judge: z.object({ id: name, config: z.record(name, z.unknown()) }),
   source_hashes: z.record(name, sha256),
   selected_cases_sha256: sha256,
+  case_coverage_sha256: sha256,
   case_count: z.number().int().positive(),
   session_count: z.number().int().positive(),
   planned_max_requests: z.number().int().positive(),
@@ -273,7 +275,8 @@ function freeze(root: string) {
     protocol.stages.heldout.source_hashes.dataset === digest(publicSource) &&
       protocol.stages.heldout.session_count === coverage.size &&
       protocol.stages.heldout.case_count ===
-        [...coverage.values()].flatMap((session) => session.turns).length,
+        [...coverage.values()].flatMap((session) => session.turns).length &&
+      protocol.stages.heldout.case_coverage_sha256 === hashCaseCoverage(coverage),
     'The public holdout preview must use the checked-in holdout',
   );
   matchProtocol(protocol.stages);
@@ -383,6 +386,10 @@ function verifyMatrix(root: string, folder: string, spec: z.infer<typeof runIden
     requireThat(
       !reference || isDeepStrictEqual(sessions, reference),
       folder + ' candidates must share the same cases',
+    );
+    requireThat(
+      hashCaseCoverage(sessions) === spec.case_coverage_sha256,
+      folder + ' case coverage does not match the frozen protocol',
     );
     reference = sessions;
   }
