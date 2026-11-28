@@ -8,6 +8,7 @@ import {
   renderComparison,
   type Comparison,
 } from './runner/comparison.ts';
+import { summarizeRepeatability } from './runner/outcome-stats.ts';
 import { readEvalRows } from './runner/sessions.ts';
 
 const snapshot = new URL('../evaluation/official-results/v0.0.1/', import.meta.url);
@@ -72,35 +73,8 @@ function reliability(paths: string[]) {
     throw new Error(
       'Reliability trials must have identical cases, sources and configuration',
     );
-  const models = first.comparison.models.map((model) => {
-    const outcomes = runs.map((run) => {
-      const entry = run.comparison.models.find(
-        (candidate) => candidate.model === model.model,
-      );
-      const trials = new Map(
-        entry?.session_outcomes.map((session) => [session.id, session.resolved]),
-      );
-      if (
-        trials.size !== model.sessions ||
-        model.session_outcomes.some((session) => !trials.has(session.id))
-      )
-        throw new Error(
-          'Reliability trial lacks the same session coverage for ' + model.model,
-        );
-      return trials;
-    });
-    return {
-      model: model.model,
-      sessions: model.sessions,
-      resolved_in_every_trial: model.session_outcomes.filter((session) =>
-        outcomes.every((trial) => trial.get(session.id)),
-      ).length,
-      resolved_by_trial: outcomes.map(
-        (trial) => [...trial.values()].filter(Boolean).length,
-      ),
-    };
-  });
-  process.stdout.write(JSON.stringify({ trials: runs.length, models }, null, 2) + '\n');
+  const report = summarizeRepeatability(runs.map((run) => run.comparison.models));
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
 }
 
 try {

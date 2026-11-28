@@ -61,8 +61,11 @@ the following files:
   `reliability-run-3/`. The comparison file contains case IDs and outcomes.
   Use opaque private case IDs. Review the accompanying metadata for local file
   paths before publication.
-- `README.md` with the result, scope, and limitations. The verifier also
-  accepts per-stage `stats.md`, `paired-results.json`, and `reliability.json`.
+- `README.md` with the result, scope, and limitations.
+- `results-summary.json` generated from the run comparisons. It contains
+  paired outcomes and category counts for both holdouts, plus the number of
+  sessions resolved in each reliability trial and in all three trials.
+  The verifier also accepts per-stage `stats.md`.
 - `SHA256SUMS` listing the SHA-256 of every other file in the snapshot.
 
 The review files are attestations from the named reviewers. The verifier
@@ -72,13 +75,20 @@ itself remains a human responsibility.
 ## Verify and publish
 
 ```bash
+npm run --silent benchmark:release -- summarize "$snapshot" > "$snapshot/results-summary.json"
+# Generate SHA256SUMS after the scorecard and remaining files are in place.
 npm run benchmark:release -- verify evaluation/official-results/v1.0.0
 ```
 
 Publish only after this passes. It checks the committed protocol, source files,
 review and calibration records, case coverage, exact serving configurations,
-three distinct repeat trials, and artifact checksums. Keep raw private
+three distinct repeat trials, the recomputed scorecard, and artifact checksums.
+Keep raw private
 questions, gold answers, and logs outside the public snapshot. In the report,
 include the paired outcome counts and uncertainty from the common sessions,
-along with per-category denominators and repeat success. A result can be
-inconclusive when the evidence cannot separate the candidate routes.
+along with per-category denominators and repeat success. For each pair, the
+scorecard reports the resolution-rate difference with a conservative 95%
+interval from Clopper–Pearson bounds on the two discordance rates. These are
+per-pair intervals and assume independent sampled sessions. Report the uncertainty
+in light of the workload and sampling design.
+[Clopper and Pearson's binomial interval method](https://doi.org/10.1093/biomet/26.4.404)

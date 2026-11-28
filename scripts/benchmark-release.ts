@@ -4,6 +4,10 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import {
+  summarizePairedScores,
+  summarizeRepeatability,
+} from '../src/runner/outcome-stats.ts';
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const gitSha = z.string().regex(/^[a-f0-9]{40}$/);
@@ -66,6 +70,7 @@ const comparisonSchema = z.object({
         session_outcomes: z.array(
           z.object({
             id: name,
+            category: name,
             resolved: z.boolean(),
             turns: z
               .array(z.object({ id: name, status: z.enum(['pass', 'fail']) }))
@@ -111,13 +116,16 @@ const judgeReviewSchema = z.strictObject({
 });
 
 const stages = ['calibration', 'heldout', 'private-holdout', 'reliability'] as const;
+const reliabilityFolders = [
+  'reliability-run-1',
+  'reliability-run-2',
+  'reliability-run-3',
+] as const;
 const runFolders = [
   ['calibration', 'calibration-run'],
   ['heldout', 'heldout-run'],
   ['private-holdout', 'private-holdout-run'],
-  ['reliability', 'reliability-run-1'],
-  ['reliability', 'reliability-run-2'],
-  ['reliability', 'reliability-run-3'],
+  ...reliabilityFolders.map((folder) => ['reliability', folder] as const),
 ] as const;
 const volatileParameters = new Set([
   'output',
@@ -225,6 +233,7 @@ function publicCoverage(source: string) {
   const caseSchema = z.object({
     item: z.object({
       id: name,
+      category: name,
       turns: z.array(z.object({ id: name })).min(1),
     }),
   });
@@ -234,7 +243,10 @@ function publicCoverage(source: string) {
       .split(/\r?\n/)
       .map((line) => {
         const { item } = caseSchema.parse(JSON.parse(line));
-        return [item.id, item.turns.map((turn) => turn.id)];
+        return [
+          item.id,
+          { category: item.category, turns: item.turns.map((turn) => turn.id) },
+        ];
       }),
   );
 }
@@ -260,7 +272,8 @@ function freeze(root: string) {
   requireThat(
     protocol.stages.heldout.source_hashes.dataset === digest(publicSource) &&
       protocol.stages.heldout.session_count === coverage.size &&
-      protocol.stages.heldout.case_count === [...coverage.values()].flat().length,
+      protocol.stages.heldout.case_count ===
+        [...coverage.values()].flatMap((session) => session.turns).length,
     'The public holdout preview must use the checked-in holdout',
   );
   matchProtocol(protocol.stages);
@@ -296,8 +309,7 @@ function checkFiles(root: string) {
     'label-review.json',
     'judge-review.json',
     'agreement.json',
-    'paired-results.json',
-    'reliability.json',
+    'results-summary.json',
     ...runFolders.flatMap(([, folder]) => [
       folder + '/metadata.json',
       folder + '/comparison.json',
@@ -336,18 +348,18 @@ function verifyMatrix(root: string, folder: string, spec: z.infer<typeof runIden
     ),
     folder + ' must include every configured candidate exactly once',
   );
-  let reference: Map<string, string[]> | undefined;
+  let reference: ReturnType<typeof publicCoverage> | undefined;
   for (const model of comparison.models) {
-    const sessions = new Map<string, string[]>();
+    const sessions: ReturnType<typeof publicCoverage> = new Map();
     const turns = new Set<string>();
     let resolved = 0;
     let passed = 0;
     for (const session of model.session_outcomes) {
       requireThat(!sessions.has(session.id), folder + ' has a duplicate session');
-      sessions.set(
-        session.id,
-        session.turns.map(({ id }) => id),
-      );
+      sessions.set(session.id, {
+        category: session.category,
+        turns: session.turns.map(({ id }) => id),
+      });
       for (const turn of session.turns) {
         requireThat(!turns.has(turn.id), folder + ' has a duplicate turn');
         turns.add(turn.id);
@@ -375,6 +387,16 @@ function verifyMatrix(root: string, folder: string, spec: z.infer<typeof runIden
     reference = sessions;
   }
   return reference;
+}
+
+function summarize(root: string) {
+  const models = (folder: string) =>
+    comparisonSchema.parse(readJson(root, folder + '/comparison.json')).models;
+  return {
+    public_regression: summarizePairedScores(models('heldout-run')),
+    private_holdout: summarizePairedScores(models('private-holdout-run')),
+    reliability: summarizeRepeatability(reliabilityFolders.map(models)),
+  };
 }
 
 export function verify(root: string) {
@@ -471,7 +493,7 @@ export function verify(root: string) {
     'Every core false pass requires review',
   );
 
-  let repeatCoverage: Map<string, string[]> | undefined;
+  let repeatCoverage: ReturnType<typeof publicCoverage> | undefined;
   const runs = new Set<string>();
   for (const [phase, folder] of runFolders) {
     const metadata = runMetadata.parse(readJson(root, folder + '/metadata.json'));
@@ -514,6 +536,10 @@ export function verify(root: string) {
       repeatCoverage = coverage;
     }
   }
+  requireThat(
+    isDeepStrictEqual(readJson(root, 'results-summary.json'), summarize(root)),
+    'The official scorecard must match the verified run outcomes',
+  );
   console.log('Verified official Sonora snapshot v' + release.version);
 }
 
@@ -550,11 +576,13 @@ if (import.meta.main) {
   try {
     const [command, path] = process.argv.slice(2);
     if (command === 'freeze' && path) freeze(path);
+    else if (command === 'summarize' && path)
+      process.stdout.write(JSON.stringify(summarize(path), null, 2) + '\n');
     else if (command === 'verify' && path) verify(path);
     else if (command === 'check-changes' && path) checkChanges(path);
     else
       throw new Error(
-        'Usage: benchmark:release <freeze | verify | check-changes> <run root | snapshot | base SHA>',
+        'Usage: benchmark:release <freeze | summarize | verify | check-changes> <run root | snapshot | base SHA>',
       );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
