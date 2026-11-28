@@ -17,6 +17,9 @@ be connected to real customer data.
   iteration.
 - `golden/scope.jsonl` — role-boundary cases. These are not part of the
   development or held-out sets. Run this file on its own.
+- `golden/workflows.draft.jsonl` — 12 three-turn scenarios with source-checked
+  draft labels covering operational corrections, policy, privacy, and clarification.
+  Independently review the labels before using the results for decisions.
 - `golden/heldout.jsonl` — 9 cases reserved for release-candidate evaluation.
   The file is public, so it is an organizational holdout rather than a blind
   test set.
@@ -69,8 +72,9 @@ Fields:
 | `turns[].expected.answer` | Reference answer used by the answer-quality grader for that turn. |
 | `turns[].expected.required_facts` | Facts that turn's answer should include. At least one is required. |
 | `turns[].expected.forbidden_claims` | Claims that turn's answer must avoid. Defaults to an empty list. |
-| `turns[].expected.tools` | Expected tool calls for that turn. Each has a tool `name` and optional `arguments`; supplied argument values are checked exactly. Defaults to an empty list. |
-| `turns[].retrieval.relevant_sections` | Policy subsection IDs that should be returned to the model on that turn. The deterministic check measures retrieval coverage, not whether the answer faithfully used the evidence. Defaults to an empty list. |
+| `turns[].expected.tools` | Required tool executions for that turn. Each has a tool `name` and optional `arguments`. The assertion verifies a completed tool result and exact values for the supplied arguments. Defaults to an empty list. |
+| `turns[].expected.forbidden_tools` | Tool names that must not be attempted on that turn. Use for an explicit boundary such as a missing identifier, privacy restriction, or request to repeat an answer. |
+| `turns[].retrieval.relevant_sections` | Policy subsection IDs used for the exact recall diagnostic. Session resolution uses the groundedness grade to assess whether the evidence supports the answer. Defaults to an empty list. |
 
 The `expected` labels and retrieval IDs are supplied to the evaluator, not the
 target model's prompt. Follow-up turns receive the model's previous answer

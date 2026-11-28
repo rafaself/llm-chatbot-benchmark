@@ -8,7 +8,9 @@ policy, product and order data, tools, and evaluation settings.
 
 ---
 
-**Latest winner:** GPT 6 Luna
+**Latest official snapshot:** v0.0.1. The next scoring definition is packaged as
+v1.0.0-rc.2. Follow the [benchmark release runbook](evaluation/docs/runbook.md)
+for judge calibration, candidate selection, held-out evaluation, and repeatability.
 
 ---
 
@@ -16,9 +18,10 @@ policy, product and order data, tools, and evaluation settings.
 
 - A deterministic BM25 retriever searches the fixed policy corpus.
 - Read-only tools query a fictional SQLite database for product and order facts.
-- Promptfoo runs multi-turn scenarios and grades answer quality, evidence
-  support, and directness. Deterministic checks also verify tool calls,
-  arguments, and required policy sections.
+- Promptfoo runs multi-turn scenarios and grades answer quality, grounding,
+  and directness. Resolution requires a complete reply, correct and grounded
+  answers, and successful tool checks on every turn. Directness and exact
+  policy-section recall appear as diagnostics.
 - Expected answers and labels are used for grading only; they are not shown to
   the model.
 
@@ -34,6 +37,7 @@ npm ci
 npm run check
 npm run smoke
 npm run preview -- --models nova-micro
+npm run --silent benchmark:replay -- archive
 ```
 
 `smoke` uses offline fixtures to check the evaluation wiring. `preview`
@@ -41,15 +45,17 @@ prepares a live configuration and request ceiling without invoking models.
 
 ### Paid live runs
 
-Copy `.env.example` to `.env` and provide AWS credentials, then run:
+Copy `.env.example` to `.env` and configure the credentials for your selected
+routes. Preview the full run and use the [runbook](evaluation/docs/runbook.md)
+to decide what to run and budget before starting paid calls.
 
 ```sh
 npm run benchmark -- --live --allow-paid --models nova-micro
-npm run full-benchmark
+npm run full-benchmark -- --allow-paid "$run_root" "$judge" "$request_cap" "${models[@]}"
 ```
 
-Live runs call Bedrock and may incur charges. The full run includes all
-configured models. Its 4,060-request ceiling limits requests, not cost.
+Live runs may incur charges. Pass the candidate keys, independent judge key,
+and request ceiling explicitly for the full development suite.
 
 ## Evaluation data
 
@@ -59,6 +65,8 @@ configured models. Its 4,060-request ceiling limits requests, not cost.
 - `evaluation/datasets/golden/heldout.jsonl` is reserved for release-candidate
   checks. The cases are public, so this is not a blind test set.
 - `evaluation/datasets/smoke.jsonl` contains offline fixtures for wiring checks.
+- `evaluation/datasets/golden/workflows.draft.jsonl` adds 12 multi-turn workflows
+  awaiting independent label review.
 
 Live runs use the development dataset by default. See
 [`evaluation/datasets/README.md`](evaluation/datasets/README.md) for the data

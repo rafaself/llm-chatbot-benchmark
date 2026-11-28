@@ -2,7 +2,7 @@
 
 Checked against official documentation on **2026-11-04**. Catalog support is not evidence that this account can invoke a model. On **2026-11-07** a three-turn GPT-6 Luna run (`us.openai.gpt-6-luna`, judge `bedrock:converse:us.openai.gpt-6.1-sol`, request ceiling 18) failed before any model response because the AWS credential chain had no access key. No other target was substituted. Regions, inference profiles, subscriptions, IAM/SCP permissions, quotas, and lifecycle can change independently.
 
-Targets now use AI SDK’s direct Bedrock Converse provider with the AWS credential chain; native Promptfoo providers perform grading. The catalog evidence below predates this adapter migration and does not verify SDK/account compatibility. Nova Micro and Nova Lite use their base model IDs for in-region inference in `us-east-1`; other targets retain their configured invocation IDs, including inference profiles where applicable. The default source region is `us-east-1`; verify a different source region before changing it.
+The default target registry uses AI SDK’s direct Bedrock Converse provider with the AWS credential chain. The runner also accepts pinned AI Gateway routes through a custom registry. Native Promptfoo providers perform grading. The catalog evidence below predates the Bedrock adapter migration and does not verify SDK/account compatibility. Nova Micro and Nova Lite use their base model IDs for in-region inference in `us-east-1`; other targets retain their configured invocation IDs, including inference profiles where applicable. The default source region is `us-east-1`; verify a different source region before changing it.
 
 | Requested target | Base model ID | Configured invocation ID | Tool evidence |
 | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ The [AWS GovCloud newsletter](https://aws.amazon.com/govcloud-us/newsletter/news
 
 Qwen remains deliberately gated: Promptfoo [Qwen tool configuration](https://www.promptfoo.dev/docs/providers/aws-bedrock/) documents the InvokeModel path, while older AWS Marketplace material explicitly qualified Converse tool support. Neither establishes current tool behavior on `qwen.qwen3-32b-v1:0` Converse. A deliberate capability probe may be prepared/run with `--allow-unverified-tools`; failures remain visible and are not scored as demonstrated lack of model capability. No older/different Qwen model is substituted.
 
-All ten requested names currently have AWS catalog entries, so no alternative inference provider is required merely to preserve their identity. A future alternative target route needs explicit registry/config support, compatible tool exchange, and its own validation; the current tool loop supports Converse targets only.
+The catalog snapshot covers the ten default registry entries. A different serving route needs its own tool-capability pilot. See the [release runbook](runbook.md) for custom registration and the pilot.
 
 ## Judge
 
-The default grading model is separately configured as `bedrock:converse:us.openai.gpt-6.1-sol`. The explicit alternative is `openai:responses:gpt-6.1-sol`; it requires `OPENAI_API_KEY` and uses Promptfoo's native Responses provider. [OpenAI's exact model page](https://developers.openai.com/api/docs/models/gpt-6.1-sol) documents the identifier and function calling. [GPT-6 Luna's page](https://developers.openai.com/api/docs/models/gpt-6-luna) documents the `gpt-6-luna` identity and the Chat Completions/function-calling reasoning constraint; the target registry uses Converse rather than assuming equivalent behavior on that API.
+The default grade uses `bedrock:converse:us.openai.gpt-6.1-sol`. The built-in first-party route is `openai:responses:gpt-6.1-sol` and requires `OPENAI_API_KEY`. Both identify the same model. Select an independent judge with `--judge` before evaluating GPT-6.1 Sol as a candidate. The custom registry accepts native Bedrock Converse and OpenAI Responses or Chat judge routes.
 
 ## Runtime and evidence boundaries
 
@@ -48,8 +48,8 @@ The default grading model is separately configured as `bedrock:converse:us.opena
   GPT-6 long-context rates start above 272,000 prompt tokens. Haiku 5.5
   uses its own 100,000-token tier. The file is a list-price estimate, not
   an AWS invoice.
-- `npm run smoke` uses AI SDK's mock model, deterministic local tools, both
-  Promptfoo rubric assertions, equality checks, and native HTML/JSON exports.
+- `npm run smoke` uses AI SDK's mock model, deterministic local tools, fixture
+  rubric verdicts, and native HTML/JSON exports.
   It establishes offline plumbing only, not live compatibility or answer quality.
 
 Framework references: [AI SDK Bedrock](https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock),
