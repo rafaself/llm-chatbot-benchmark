@@ -23,11 +23,13 @@ import { buildReview, compareReview } from '../src/review.ts';
 import { policyPath, splitPolicy } from '../src/retrieval.ts';
 import { ROOT } from '../src/runner/config.ts';
 import { loadProjectEnv } from '../src/runner/env.ts';
+import { reserveSpend } from '../src/runner/spend.ts';
 import { createTools, createTrace } from '../src/tools.ts';
 
 const reviewer =
   process.env.SONORA_INDEPENDENT_REVIEWER ?? 'us.anthropic.claude-sonnet-5-5';
 const requestCeiling = 196;
+const maxOutputTokens = 1600;
 const metrics = ['answer_quality', 'groundedness', 'directness'] as const;
 const digest = (data: string | Buffer) =>
   createHash('sha256').update(data).digest('hex');
@@ -430,6 +432,13 @@ async function runPaid(root: string, stage: string, input?: string) {
       if (receipts.has(requestId)) return parse.parse(receipts.get(requestId));
       if (spent >= requestCeiling)
         throw new Error('The approved reviewer request ceiling has been reached');
+      const spendLedger = process.env.SONORA_SPEND_LEDGER;
+      const region = process.env.AWS_REGION ?? 'us-east-1';
+      if (
+        spendLedger &&
+        (reviewer !== 'us.anthropic.claude-sonnet-5-5' || region !== 'us-east-1')
+      )
+        throw new Error('The spend ledger has no verified price for this reviewer');
       const body = join(root, 'reviewer-request.tmp');
       writeFileSync(
         body,
@@ -437,10 +446,18 @@ async function runPaid(root: string, stage: string, input?: string) {
           modelId: reviewer,
           system: [{ text: system }],
           messages: [{ role: 'user', content: [{ text: prompt }] }],
-          inferenceConfig: { maxTokens: 1600 },
-          additionalModelRequestFields: { thinking: { type: 'disabled' } },
+          inferenceConfig: { maxTokens: maxOutputTokens },
+          ...(reviewer === 'us.anthropic.claude-sonnet-5-5'
+            ? { additionalModelRequestFields: { thinking: { type: 'between_tools' } } }
+            : {}),
         }),
         { mode: 0o600 },
+      );
+      const settle = reserveSpend(
+        spendLedger,
+        reviewer,
+        { inputWindow: 1_000_000, inputNanos: 2200, outputNanos: 11000 },
+        maxOutputTokens,
       );
       appendFileSync(
         ledger,
@@ -456,7 +473,7 @@ async function runPaid(root: string, stage: string, input?: string) {
           '--cli-input-json',
           'file://' + body,
           '--region',
-          process.env.AWS_REGION ?? 'us-east-1',
+          region,
           '--no-cli-pager',
           '--cli-connect-timeout',
           '12',
@@ -472,7 +489,14 @@ async function runPaid(root: string, stage: string, input?: string) {
           maxBuffer: 2 ** 20,
         },
       );
-      if (result.status !== 0)
+      if (result.status !== 0) {
+        if (
+          result.stderr?.includes('(AccessDeniedException)') &&
+          result.stderr.includes(
+            'no identity-based policy allows the bedrock:InvokeModel action',
+          )
+        )
+          settle?.({ inputTokens: 0, outputTokens: 0 });
         throw new Error(
           'Reviewer invoke failed for ' +
             id +
@@ -481,6 +505,7 @@ async function runPaid(root: string, stage: string, input?: string) {
               result.error?.message ||
               String(result.status)),
         );
+      }
       const envelope = z
         .object({
           output: z.object({
@@ -492,6 +517,7 @@ async function runPaid(root: string, stage: string, input?: string) {
           stopReason: z.string(),
         })
         .parse(JSON.parse(result.stdout));
+      settle?.(envelope.usage);
       const text = envelope.output.message.content
         .flatMap((block) => block.text ?? [])
         .join('')

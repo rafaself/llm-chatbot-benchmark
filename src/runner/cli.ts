@@ -6,6 +6,7 @@ export interface RunnerOptions {
   smoke?: boolean;
   live?: boolean;
   allowPaid?: boolean;
+  meterSpend?: boolean;
   prepareOnly?: boolean;
   models?: string[];
   category?: string[];
@@ -47,6 +48,10 @@ function createProgram(region: string) {
       ),
     )
     .option('--allow-paid', 'Opt in to this paid invocation')
+    .option(
+      '--meter-spend',
+      'Use the shared prepaid spend ledger for each Bedrock call',
+    )
     .option('--prepare-only', 'Write resolved config without API calls')
     .option('--models <keys...>', 'Keys from evaluation/config/models.json')
     .option('--category <names...>', 'Select scenario categories')
@@ -109,6 +114,13 @@ export function parseOptions(
     throw new Error('Live calls require --allow-paid; use --prepare-only to preview.');
   if (options.allowPaid && !options.live)
     throw new Error('--allow-paid requires --live');
+  if (
+    options.meterSpend &&
+    (!options.live || options.retries !== 0 || options.concurrency !== 1)
+  )
+    throw new Error('Spend metering requires a live serial run with no retries');
+  if (options.meterSpend && !options.prepareOnly && !env.SONORA_SPEND_LEDGER)
+    throw new Error('Set SONORA_SPEND_LEDGER to the approved shared spend ledger');
   if (!options.live && options.models) throw new Error('Select models with --live');
   if (!options.live && options.calibration)
     throw new Error('--calibration requires --live');

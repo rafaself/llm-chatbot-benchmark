@@ -5,6 +5,7 @@ import { load } from 'js-yaml';
 import type { ProviderOptions, UnifiedConfig } from 'promptfoo';
 import { loadCalibrationDataset, loadDataset } from '../dataset.ts';
 import type { RunnerOptions } from './cli.ts';
+import { meteredRate } from './metered-bedrock.ts';
 import { loadRegistry } from './registry.ts';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -64,6 +65,11 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
           ? registry.entries.models[key]
           : undefined;
         if (!model) throw new Error('Unknown model: ' + key);
+        if (options.meterSpend) {
+          if (model.transport !== 'bedrock')
+            throw new Error('Spend metering requires Bedrock candidate routes');
+          meteredRate(model.invocation_id, options.region);
+        }
         const judgeUsesCandidateRoute =
           model.transport === 'bedrock' &&
           judgeEntry?.id === 'bedrock:converse:' + model.invocation_id;
@@ -92,6 +98,7 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
             mode: 'live',
             model: model.invocation_id,
             transport: model.transport,
+            ...(options.meterSpend ? { meterSpend: true } : {}),
             region: options.region,
             ...model.parameters,
             ...(model.transport === 'gateway'
@@ -140,6 +147,22 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
     );
   // A generated result directory is not the repository root: use absolute assertion scripts.
   const defaultAssertions = config.defaultTest.assert ?? [];
+  let judgeProvider = judge;
+  if (options.meterSpend) {
+    const prefix = 'bedrock:converse:';
+    if (!judge.id?.startsWith(prefix))
+      throw new Error('Spend metering requires a Bedrock Converse judge');
+    const model = judge.id.slice(prefix.length);
+    meteredRate(model, options.region);
+    judgeProvider = {
+      id: 'file://' + join(ROOT, 'src/metered-judge.ts'),
+      config: {
+        model,
+        region: options.region,
+        maxTokens: judge.config?.maxTokens ?? 384,
+      },
+    };
+  }
   config.defaultTest.assert = defaultAssertions.map((assertion) => {
     if (
       assertion.type !== 'javascript' ||
@@ -157,7 +180,7 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
     options: {
       ...config.defaultTest.options,
       disableVarExpansion: true,
-      provider: judge,
+      provider: judgeProvider,
     },
   };
   config.evaluateOptions = {

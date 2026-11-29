@@ -81,6 +81,10 @@ if [[ -n ${SONORA_MODEL_REGISTRY:-} ]]; then
   registry=(--registry "$SONORA_MODEL_REGISTRY")
 fi
 probe=()
+meter=()
+if [[ -n ${SONORA_SPEND_LEDGER:-} ]]; then
+  meter=(--meter-spend)
+fi
 if [[ ${SONORA_PROBE_UNVERIFIED:-0} == 1 ]]; then
   [[ $stage == pilot ]] || usage
   probe=(--allow-unverified-tools)
@@ -93,7 +97,7 @@ comparisons=()
 for ((trial = 1; trial <= trials; trial++)); do
   output="$run_root/$stage-$mode"
   if ((trials > 1)); then output+="-$trial"; fi
-  "${runner[@]}" --live "${mode_args[@]}" "${registry[@]}" "${probe[@]}" \
+  "${runner[@]}" --live "${mode_args[@]}" "${registry[@]}" "${probe[@]}" "${meter[@]}" \
     "${dataset_args[@]}" --judge "$judge" \
     --max-requests "$per_trial" --output "$output" --models "${models[@]}"
   comparisons+=("$output/comparison.json")

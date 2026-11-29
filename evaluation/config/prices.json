@@ -5,6 +5,11 @@
   "long_context_input_tokens": 272000,
   "notes": "List prices for the Standard tier in US East (N. Virginia). A us. invocation ID uses that profile's published rate. OpenAI first-party rates apply only to the OpenAI judge route. Cache tokens without a published cache rate are charged at the input rate. This is not an invoice.",
   "routes": {
+    "bedrock:us.amazon.nova-2-lite-v1:0": {
+      "source": "https://aws.amazon.com/blogs/machine-learning/build-an-ai-powered-equipment-repair-assistant-using-amazon-bedrock-agentcore/",
+      "inference": "us-geo",
+      "short": { "input": 0.3, "output": 2.5 }
+    },
     "bedrock:us.openai.gpt-6-luna": {
       "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-luna.html",
       "inference": "us-geo-cris",

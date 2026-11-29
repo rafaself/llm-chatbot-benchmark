@@ -3,6 +3,7 @@ import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import { gateway, generateText, modelMessageSchema, stepCountIs } from 'ai';
 import type { ProviderResponse } from 'promptfoo';
 import { z } from 'zod';
+import { meteredBedrockFetch } from './runner/metered-bedrock.ts';
 import { smokeModel } from './smoke.ts';
 import { createTools, createTrace, resolveTurn, type ExecutionTrace } from './tools.ts';
 
@@ -37,6 +38,7 @@ export interface ChatbotConfig {
   maxTurns?: number;
   retries?: number;
   timeoutMs?: number;
+  meterSpend?: boolean;
 }
 export default class ChatbotProvider {
   config: ChatbotConfig;
@@ -63,13 +65,17 @@ export default class ChatbotProvider {
     }
     try {
       if (!offline && !config.model) throw new Error('Missing model ID');
+      const region = config.region ?? 'us-east-1';
       const model = offline
         ? smokeModel()
         : config.transport === 'gateway'
           ? gateway(config.model ?? '')
           : createAmazonBedrock({
-              region: config.region ?? 'us-east-1',
+              region,
               credentialProvider: fromNodeProviderChain(),
+              ...(config.meterSpend
+                ? { fetch: meteredBedrockFetch(config.model ?? '', region) }
+                : {}),
             })(config.model ?? '');
       const conversation = z.array(modelMessageSchema).parse(JSON.parse(prompt));
       const trace = createTrace();
