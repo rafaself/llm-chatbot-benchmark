@@ -10,9 +10,19 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import {
+  developmentDatasetPath,
+  heldoutDatasetPath,
+  loadDataset,
+  workflowDatasetPath,
+} from '../src/dataset.ts';
+import { policyPath, splitPolicy } from '../src/retrieval.ts';
+import { ROOT } from '../src/runner/config.ts';
 import { loadProjectEnv } from '../src/runner/env.ts';
+import { createTools, createTrace } from '../src/tools.ts';
 
 const reviewer =
   process.env.SONORA_INDEPENDENT_REVIEWER ?? 'us.anthropic.claude-sonnet-5-5';
@@ -52,29 +62,28 @@ const calibrationVerdict = z.strictObject({
   }),
   explanation: z.string().min(1),
 });
+const caseSchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  turns: z.array(
+    z.object({
+      id: z.string(),
+      input: z.string(),
+      expected: z.unknown(),
+      retrieval: z.object({ relevant_sections: z.array(z.string()) }),
+    }),
+  ),
+});
 const packetSchema = z.object({
   assistant_contract: z.string(),
   policy_excerpts: z.record(z.string(), z.string()),
+  source_hashes: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)),
   datasets: z
     .array(
       z.object({
         dataset: z.string(),
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
-        cases: z.array(
-          z.object({
-            id: z.string(),
-            category: z.string(),
-            turns: z.array(
-              z.object({
-                id: z.string(),
-                input: z.string(),
-                expected: z.unknown(),
-                retrieval: z.object({ relevant_sections: z.array(z.string()) }),
-                fixture_evidence: z.array(z.unknown()),
-              }),
-            ),
-          }),
-        ),
+        cases: z.array(caseSchema),
       }),
     )
     .length(4),
@@ -263,7 +272,120 @@ function labelPacket(path: string) {
   return packet;
 }
 
-function runPaid(root: string, stage: string, input?: string) {
+async function boundLabelPacket(path: string, privateHoldout?: string) {
+  if (!privateHoldout)
+    throw new Error(
+      'Set SONORA_PRIVATE_HOLDOUT_DATASET to the referenced private file',
+    );
+  const packet = labelPacket(path);
+  const contractPath = join(ROOT, 'evaluation/prompts/chat.json');
+  const sources = [
+    policyPath,
+    join(ROOT, 'evaluation/datasets/sonora_store_database.sqlite'),
+    contractPath,
+  ];
+  for (const source of sources) {
+    if (packet.source_hashes[basename(source)] !== digest(readFileSync(source)))
+      throw new Error('Label packet source changed: ' + basename(source));
+  }
+  const contractPrefix = readFileSync(contractPath, 'utf8')
+    .split('{% for')[0]
+    ?.trimEnd()
+    .replace(/,$/, '');
+  const contract = z
+    .array(z.object({ content: z.string() }))
+    .parse(JSON.parse(contractPrefix + ']'))[0]?.content;
+  if (packet.assistant_contract !== contract)
+    throw new Error(
+      'The label packet does not contain the versioned assistant contract',
+    );
+
+  const policy = new Map(
+    splitPolicy(readFileSync(policyPath, 'utf8')).map(({ id, content }) => [
+      id,
+      content.replace(/^###\s+\S+\s+/, '').trim(),
+    ]),
+  );
+  const paths = new Map(
+    [
+      developmentDatasetPath,
+      workflowDatasetPath,
+      heldoutDatasetPath,
+      privateHoldout,
+    ].map((file) => [basename(file), file]),
+  );
+  if (
+    paths.size !== 4 ||
+    new Set(packet.datasets.map(({ dataset }) => dataset)).size !== 4
+  )
+    throw new Error('Label review requires four distinct source datasets');
+  const {
+    lookup_order: { execute: lookupOrder },
+    lookup_product: { execute: lookupProduct },
+  } = createTools(createTrace());
+  if (!lookupOrder || !lookupProduct)
+    throw new Error('The read-only fixture tools are unavailable');
+  const execution = { toolCallId: 'label-source-review', messages: [] };
+  const datasets = await Promise.all(
+    packet.datasets.map(async (set) => {
+      const file = paths.get(set.dataset);
+      if (!file) throw new Error('Unexpected label dataset: ' + set.dataset);
+      const source = readFileSync(file);
+      if (set.sha256 !== digest(source))
+        throw new Error('Label packet dataset changed: ' + set.dataset);
+      const raw = source
+        .toString('utf8')
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => z.object({ item: caseSchema }).parse(JSON.parse(line)).item);
+      if (!isDeepStrictEqual(set.cases, raw))
+        throw new Error(
+          'Proposed labels differ from the original dataset: ' + set.dataset,
+        );
+      const expected = new Map(loadDataset(file).map(({ vars }) => [vars.id, vars]));
+      const cases = await Promise.all(
+        set.cases.map(async (scenario) => ({
+          ...scenario,
+          turns: await Promise.all(
+            scenario.turns.map(async (turn) => {
+              for (const id of turn.retrieval.relevant_sections) {
+                const excerpt = policy.get(id);
+                if (!excerpt || packet.policy_excerpts[id] !== excerpt)
+                  throw new Error(
+                    'The label packet policy excerpt differs for section ' + id,
+                  );
+              }
+              const gold = expected.get(turn.id);
+              if (!gold) throw new Error('Unexpected review turn: ' + turn.id);
+              const fixtureEvidence = [];
+              for (const { name, arguments: args } of gold.expected_tools) {
+                if (name === 'lookup_order' && typeof args?.order_id === 'string') {
+                  const result = await lookupOrder(
+                    { order_id: args.order_id },
+                    execution,
+                  );
+                  fixtureEvidence.push({ tool: name, arguments: args, result });
+                } else if (name === 'lookup_product' && typeof args?.sku === 'string') {
+                  const result = await lookupProduct({ sku: args.sku }, execution);
+                  fixtureEvidence.push({ tool: name, arguments: args, result });
+                } else if (name !== 'search_policy') {
+                  throw new Error(
+                    'The label does not identify its fixture key: ' + turn.id,
+                  );
+                }
+              }
+              return { ...turn, fixture_evidence: fixtureEvidence };
+            }),
+          ),
+        })),
+      );
+      return { ...set, cases };
+    }),
+  );
+  return { ...packet, datasets };
+}
+
+async function runPaid(root: string, stage: string, input?: string) {
   loadProjectEnv();
   const ledger = join(root, 'reviewer-requests.jsonl');
   const responses = join(root, 'reviewer-responses.jsonl');
@@ -418,7 +540,10 @@ function runPaid(root: string, stage: string, input?: string) {
       json(join(root, 'reviewer-qualification.json')),
     );
     if (stage === 'labels') {
-      const packet = labelPacket(input);
+      const packet = await boundLabelPacket(
+        input,
+        process.env.SONORA_PRIVATE_HOLDOUT_DATASET,
+      );
       const reviewed = packet.datasets.map((set) => {
         const decisions = set.cases.map((scenario) => {
           const ids = new Set(
@@ -517,6 +642,16 @@ try {
         2,
       ),
     );
+  } else if (stage === 'verify-packet' && root) {
+    const packet = await boundLabelPacket(
+      root,
+      rest[0] ?? process.env.SONORA_PRIVATE_HOLDOUT_DATASET,
+    );
+    console.log(
+      'Verified ' +
+        packet.datasets.length +
+        ' label datasets and their local source evidence',
+    );
   } else if (
     root &&
     (stage === 'qualify' || stage === 'labels' || stage === 'calibration') &&
@@ -524,10 +659,10 @@ try {
   ) {
     const dir = resolve(root);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    runPaid(dir, stage, rest[1]);
+    await runPaid(dir, stage, rest[1]);
   } else {
     throw new Error(
-      'Usage: benchmark-automated-review <preview packet | qualify root --allow-paid | labels root --allow-paid packet | calibration root --allow-paid blind-sample>',
+      'Usage: benchmark-automated-review <preview packet | verify-packet packet private-holdout | qualify root --allow-paid | labels root --allow-paid packet | calibration root --allow-paid blind-sample>',
     );
   }
 } catch (error) {

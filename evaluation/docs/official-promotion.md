@@ -109,6 +109,7 @@ reviewer command.
 
 ```bash
 npm run benchmark:review-model -- preview "$label_packet"
+npm run benchmark:review-model -- verify-packet "$label_packet" "$SONORA_PRIVATE_HOLDOUT_DATASET"
 npm run benchmark:review-model -- qualify "$run_root" --allow-paid
 npm run benchmark:review-model -- labels "$run_root" --allow-paid "$label_packet"
 # After the live calibration run and blinded export.
@@ -119,6 +120,9 @@ npm run --silent benchmark:review -- compare "$run_root/judge-review/key.json" "
 Use the same run root for all reviewer requests. The request ledger counts
 attempts, and each review command resumes from its existing responses. Run
 these commands only after explicit approval for the reviewer request ceiling.
+Before reviewing labels, the runner matches every proposed case and policy
+excerpt to the versioned sources and rebuilds its evidence through the
+read-only fixture tools.
 Keep the raw reviewer responses and label packet in the local archive.
 
 Investigate rejected gold labels and obtain a passing independent re-review
