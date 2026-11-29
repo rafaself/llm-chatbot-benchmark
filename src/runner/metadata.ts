@@ -30,6 +30,7 @@ export function createMetadata(options: RunnerOptions, prepared: PreparedRun) {
     'evaluation/prompts/chat.json',
     'package.json',
     'package-lock.json',
+    'scripts/benchmark-automated-review.ts',
     ...sourceFiles('src'),
   ];
   const git = (...args: string[]) => {

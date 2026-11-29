@@ -92,8 +92,42 @@ the following files:
 - `SHA256SUMS` listing the SHA-256 of every other file in the snapshot.
 
 The review files are attestations from the named reviewers. The verifier
-checks their coverage, dates, and attachment to the evidence. The review
-itself remains a human responsibility.
+checks their coverage, dates, and attachment to the evidence.
+
+## Automated independent review
+
+An automated reviewer can supply a separate review when its model differs
+from every candidate and from the production judge. Qualify it on both
+positive and negative controls before submitting the label packet or blinded
+calibration sample. Record model identity, control results, and evidence
+hashes. The label packet includes the versioned sources and all proposed
+labels. The calibration sample omits candidate identities and judge verdicts.
+Use the reviewer route from the preview as the final argument to
+`benchmark:release -- freeze "$run_root" "$reviewer_route"`. If using an alternate
+Bedrock route, set the same route in `SONORA_INDEPENDENT_REVIEWER` for each
+reviewer command.
+
+```bash
+npm run benchmark:review-model -- preview "$label_packet"
+npm run benchmark:review-model -- qualify "$run_root" --allow-paid
+npm run benchmark:review-model -- labels "$run_root" --allow-paid "$label_packet"
+# After the live calibration run and blinded export.
+npm run benchmark:review-model -- calibration "$run_root" --allow-paid "$run_root/judge-review/review.json"
+npm run --silent benchmark:review -- compare "$run_root/judge-review/key.json" "$run_root/reviewer-graded-blind.json" > "$run_root/judge-review/agreement.json"
+```
+
+Use the same run root for all reviewer requests. The request ledger counts
+attempts, and each review command resumes from its existing responses. Run
+these commands only after explicit approval for the reviewer request ceiling.
+Keep the raw reviewer responses and label packet in the local archive.
+
+Investigate rejected gold labels and obtain a passing independent re-review
+for any corrections. Apply the calibration thresholds and record the
+resolution of every core false pass. Include an `automation` object with
+`model_route`, `control_report_sha256`, and `evidence_sha256` in each automated
+attestation. The associated summary `reviewer-qualification.json` is published
+with the release. Describe the review method and the private suite's
+authorship in the release report.
 
 ## Verify and publish
 

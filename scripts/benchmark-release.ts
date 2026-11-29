@@ -59,6 +59,7 @@ const runMetadata = runIdentity.extend({
 const protocolSchema = z.strictObject({
   schema_version: z.literal(1),
   frozen_at: timestamp,
+  automated_reviewer: name.optional(),
   stages: z.strictObject({
     calibration: runIdentity,
     heldout: runIdentity,
@@ -99,12 +100,27 @@ const comparisonSchema = z.object({
     )
     .min(1),
 });
+const reviewAutomation = z.strictObject({
+  model_route: name,
+  control_report_sha256: sha256,
+  evidence_sha256: sha256,
+});
+const qualificationSchema = z.object({
+  reviewer: name,
+  passed: z.literal(true),
+  label_controls: z.number().int().min(6),
+  blind_controls: z.number().int().min(6),
+  label_results: z.array(z.literal(true)),
+  blind_results: z.array(z.literal(true)),
+  verified_at: timestamp,
+});
 const labelReviewSchema = z.strictObject({
   reviewer: name,
   signed_at: timestamp,
   independently_reviewed_datasets: z.array(sha256).min(1),
   private_holdout_custodian: name,
   private_holdout_kept_out_of_development: z.literal(true),
+  automation: reviewAutomation.optional(),
 });
 const agreementSchema = z.object({
   review_set: sha256,
@@ -131,6 +147,7 @@ const judgeReviewSchema = z.strictObject({
   calibration_comparison_sha256: sha256,
   reviewed_core_false_passes: count,
   unresolved_critical_false_passes: z.literal(0),
+  automation: reviewAutomation.optional(),
 });
 
 const stages = stageName.options;
@@ -313,7 +330,27 @@ function checkPublicStage(spec: z.infer<typeof runIdentity>, source: string) {
   return coverage;
 }
 
-function freeze(root: string) {
+function checkIndependentReviewer(
+  reviewer: string,
+  compared: z.infer<typeof runIdentity>,
+) {
+  const modelIdentity = (route: string) =>
+    route
+      .replace(/^(bedrock:converse:|openai:(responses|chat):)/, '')
+      .replace(/^(us|eu|apac|global)\./, '');
+  const model = modelIdentity(reviewer);
+  requireThat(
+    model !== modelIdentity(compared.judge.id) &&
+      compared.providers.every(
+        (route) =>
+          typeof route.config.model === 'string' &&
+          model !== modelIdentity(route.config.model),
+      ),
+    'The automated reviewer must be separate from the judge and candidates',
+  );
+}
+
+function freeze(root: string, automatedReviewer?: string) {
   const plans = stages.map((stage) => {
     const output =
       stage === 'reliability' ? 'reliability-preview-1' : stage + '-preview';
@@ -327,11 +364,14 @@ function freeze(root: string) {
   const protocol = protocolSchema.parse({
     schema_version: 1,
     frozen_at: new Date().toISOString(),
+    automated_reviewer: automatedReviewer,
     stages: Object.fromEntries(plans),
   });
   const publicSource = readFileSync('evaluation/datasets/golden/heldout.jsonl', 'utf8');
   checkPublicStage(protocol.stages.heldout, publicSource);
   matchProtocol(protocol.stages);
+  if (protocol.automated_reviewer)
+    checkIndependentReviewer(protocol.automated_reviewer, protocol.stages.heldout);
   process.stdout.write(JSON.stringify(protocol, null, 2) + '\n');
 }
 
@@ -364,6 +404,7 @@ function checkFiles(root: string) {
     'label-review.json',
     'judge-review.json',
     'agreement.json',
+    'reviewer-qualification.json',
     'results-summary.json',
     ...runFolders.flatMap(([phase, folder]) => [
       folder + '/metadata.json',
@@ -468,8 +509,35 @@ function summarize(root: string) {
   };
 }
 
+function checkReviewAutomation(
+  root: string,
+  protocol: z.infer<typeof protocolSchema>,
+  review: {
+    automation?: z.infer<typeof reviewAutomation> | undefined;
+    signed_at: string;
+  },
+) {
+  if (!review.automation && !protocol.automated_reviewer) return;
+  requireThat(
+    review.automation && protocol.automated_reviewer === review.automation.model_route,
+    'Automated review must use the reviewer route in the frozen protocol',
+  );
+  const record = readFileSync(join(root, 'reviewer-qualification.json'));
+  const qualification = qualificationSchema.parse(JSON.parse(record.toString('utf8')));
+  requireThat(
+    qualification.reviewer === review.automation.model_route &&
+      qualification.label_controls === qualification.label_results.length &&
+      qualification.blind_controls === qualification.blind_results.length &&
+      Date.parse(qualification.verified_at) <= Date.parse(review.signed_at) &&
+      digest(record) === review.automation.control_report_sha256,
+    'Automated review must identify its passing qualification',
+  );
+  checkIndependentReviewer(qualification.reviewer, protocol.stages.heldout);
+}
+
 function checkLabelReview(root: string, protocol: z.infer<typeof protocolSchema>) {
   const labels = labelReviewSchema.parse(readJson(root, 'label-review.json'));
+  checkReviewAutomation(root, protocol, labels);
   for (const spec of Object.values(protocol.stages)) {
     for (const hash of [
       spec.source_hashes.dataset,
@@ -484,10 +552,15 @@ function checkLabelReview(root: string, protocol: z.infer<typeof protocolSchema>
   return Date.parse(labels.signed_at);
 }
 
-function checkJudgeReview(root: string, agreementFile: string) {
+function checkJudgeReview(
+  root: string,
+  agreementFile: string,
+  protocol: z.infer<typeof protocolSchema>,
+) {
   const agreementBytes = readFileSync(join(root, agreementFile));
   const agreement = agreementSchema.parse(JSON.parse(agreementBytes.toString('utf8')));
   const judgeReview = judgeReviewSchema.parse(readJson(root, 'judge-review.json'));
+  checkReviewAutomation(root, protocol, judgeReview);
   requireThat(
     agreement.review_set === judgeReview.review_set &&
       digest(agreementBytes) === judgeReview.agreement_sha256 &&
@@ -583,7 +656,7 @@ function runOfficialStage(phase: Stage, root: string, args: string[]) {
       calibrationStart,
     );
     verifyMatrix(root, 'calibration', 'calibration-run', protocol.stages.calibration);
-    const judge = checkJudgeReview(root, 'judge-review/agreement.json');
+    const judge = checkJudgeReview(root, 'judge-review/agreement.json', protocol);
     requireThat(
       calibrationEnd <= judge && judge <= start,
       phase + ' must start after the completed calibration and signed judge review',
@@ -628,6 +701,7 @@ export function verify(root: string) {
     'evaluation/promptfooconfig.yaml': 'evaluation/promptfooconfig.yaml',
     'src/assertions.cjs': 'src/assertions.cjs',
     'package-lock.json': 'package-lock.json',
+    'scripts/benchmark-automated-review.ts': 'scripts/benchmark-automated-review.ts',
   };
   for (const [key, path] of Object.entries(sourceFiles)) {
     const content = execFileSync('git', ['show', release.source_revision + ':' + path]);
@@ -642,7 +716,7 @@ export function verify(root: string) {
   );
   matchProtocol(protocol.stages);
   const labelsSignedAt = checkLabelReview(root, protocol);
-  const judgeSignedAt = checkJudgeReview(root, 'agreement.json');
+  const judgeSignedAt = checkJudgeReview(root, 'agreement.json', protocol);
 
   let repeatCoverage: ReturnType<typeof publicCoverage> | undefined;
   const runs = new Set<string>();
@@ -711,6 +785,8 @@ function bundle(runRoot: string) {
     copy('label-review.json');
     copy('judge-review.json');
     copy('agreement.json', 'judge-review/agreement.json');
+    if (existsSync(join(runRoot, 'reviewer-qualification.json')))
+      copy('reviewer-qualification.json');
     save('protocol.json', protocol);
     saveJson('release.json', {
       schema_version: 2,
@@ -784,7 +860,7 @@ function checkChanges(base: string) {
 if (import.meta.main) {
   try {
     const [command, path, ...args] = process.argv.slice(2);
-    if (command === 'freeze' && path) freeze(path);
+    if (command === 'freeze' && path) freeze(path, args[0]);
     else if (command === 'summarize' && path)
       process.stdout.write(JSON.stringify(summarize(path), null, 2) + '\n');
     else if (command === 'bundle' && path) bundle(path);
