@@ -74,6 +74,7 @@ const releaseSchema = z.strictObject({
   version,
   source_revision: gitSha,
   protocol_sha256: sha256,
+  published_holdout_sha256: sha256.optional(),
 });
 const comparisonSchema = z.object({
   evidence: z.literal('live'),
@@ -415,6 +416,7 @@ function checkFiles(root: string) {
     'judge-review.json',
     'agreement.json',
     'reviewer-qualification.json',
+    'holdout.jsonl',
     'results-summary.json',
     ...runFolders.flatMap(([phase, folder]) => [
       folder + '/metadata.json',
@@ -713,6 +715,19 @@ export function verify(root: string) {
   );
   const protocolBytes = readFileSync(join(root, 'protocol.json'));
   const protocol = protocolSchema.parse(JSON.parse(protocolBytes.toString('utf8')));
+  const publishedHoldout = join(root, 'holdout.jsonl');
+  requireThat(
+    existsSync(publishedHoldout) === Boolean(release.published_holdout_sha256),
+    'Published holdout must match the release manifest',
+  );
+  if (release.published_holdout_sha256) {
+    requireThat(
+      release.published_holdout_sha256 ===
+        protocol.stages['private-holdout'].source_hashes.dataset &&
+        digest(readFileSync(publishedHoldout)) === release.published_holdout_sha256,
+      'Published holdout must exactly match the dataset scored in the frozen run',
+    );
+  }
   requireThat(
     digest(protocolBytes) === release.protocol_sha256,
     'Protocol checksum does not match release metadata',
@@ -792,7 +807,7 @@ export function verify(root: string) {
   console.log('Verified official Sonora snapshot v' + release.version);
 }
 
-function bundle(runRoot: string) {
+function bundle(runRoot: string, publishHoldout?: string) {
   const reference = runMetadata.parse(readJson(runRoot, 'heldout-run/metadata.json'));
   const releaseVersion = 'v' + reference.benchmark_version;
   const destination = join(officialResults, releaseVersion);
@@ -801,10 +816,14 @@ function bundle(runRoot: string) {
     reference.git_revision,
     reference.benchmark_version,
   );
-  checkJudgeReview(
-    runRoot,
-    'judge-review/agreement.json',
-    protocolSchema.parse(JSON.parse(protocol)),
+  const preregistered = protocolSchema.parse(JSON.parse(protocol));
+  checkJudgeReview(runRoot, 'judge-review/agreement.json', preregistered);
+  const holdout = publishHoldout ? readFileSync(publishHoldout) : undefined;
+  const holdoutHash = holdout === undefined ? undefined : digest(holdout);
+  requireThat(
+    !holdoutHash ||
+      holdoutHash === preregistered.stages['private-holdout'].source_hashes.dataset,
+    'Publish only the exact holdout evaluated under the frozen protocol',
   );
   const temp = mkdtempSync(join(officialResults, '.bundle-'));
   try {
@@ -828,12 +847,17 @@ function bundle(runRoot: string) {
     if (existsSync(join(runRoot, 'reviewer-qualification.json')))
       copy('reviewer-qualification.json');
     save('protocol.json', protocol);
+    if (holdout !== undefined) {
+      writeFileSync(join(snapshot, 'holdout.jsonl'), holdout);
+      files.push('holdout.jsonl');
+    }
     saveJson('release.json', {
       schema_version: 2,
       classification: 'official',
       version: reference.benchmark_version,
       source_revision: reference.git_revision,
       protocol_sha256: digest(protocol),
+      published_holdout_sha256: holdoutHash,
     });
     for (const [phase, folder] of runFolders) {
       mkdirSync(join(snapshot, folder));
@@ -903,8 +927,13 @@ if (import.meta.main) {
     if (command === 'freeze' && path) freeze(path, args[0]);
     else if (command === 'summarize' && path)
       process.stdout.write(JSON.stringify(summarize(path), null, 2) + '\n');
-    else if (command === 'bundle' && path) bundle(path);
-    else if (command === 'run-stage' && path && args[0])
+    else if (command === 'bundle' && path) {
+      requireThat(
+        !args.length || (args.length === 2 && args[0] === '--publish-holdout'),
+        'Optional bundle argument: --publish-holdout <scored dataset>',
+      );
+      bundle(path, args[1]);
+    } else if (command === 'run-stage' && path && args[0])
       process.exitCode = runOfficialStage(
         stageName.parse(path),
         args[0],

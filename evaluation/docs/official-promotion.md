@@ -120,6 +120,14 @@ npm run benchmark:review-model -- calibration "$run_root" --allow-paid
 Use the same run root for all reviewer requests. The request ledger counts
 attempts, and each review command resumes from its existing responses. Run
 these commands only after explicit approval for the reviewer request ceiling.
+For an approved dollar limit, initialize a shared spend ledger and point
+`SONORA_SPEND_LEDGER` to it for every preview and live stage. Metered runs
+use Standard US East (N. Virginia) Bedrock routes, one worker, and no retries.
+The ledger reserves the model's full input window and configured output limit
+before each call, then settles from provider token usage. An unresolved
+request keeps its reservation. Use `bedrock-economy` to preview the lower-cost
+Nova 2 Lite judge. It must pass the same independent calibration before
+scoring either holdout.
 Before reviewing labels, the runner matches every proposed case and policy
 excerpt to the versioned sources and rebuilds its evidence through the
 read-only fixture tools.
@@ -141,6 +149,11 @@ authorship in the release report.
 npm run benchmark:release -- bundle "$run_root"
 npm run benchmark:release -- verify evaluation/official-results/v1.0.0
 ```
+
+When publication of the held-out dataset is authorized, add
+`--publish-holdout "$SONORA_PRIVATE_HOLDOUT_DATASET"` to the bundle command.
+The dataset stays sealed through scoring. The bundle publishes it as
+`holdout.jsonl` only if its bytes match the frozen private-stage digest.
 
 The bundle command builds the scorecard and checksum manifest, then places the
 snapshot in the results directory after verification. It refuses to replace
