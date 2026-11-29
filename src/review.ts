@@ -25,10 +25,10 @@ function digest(text: string) {
   return createHash('sha256').update(text).digest('hex');
 }
 
-function exportReview(path: string, out: string, count: number) {
+export function buildReview(source: unknown, count: number) {
   if (!Number.isSafeInteger(count) || count < 1)
     throw new Error('Sample size must be positive');
-  const rows = readEvalRows(read(path));
+  const rows = readEvalRows(source);
   const eligible = rows
     .flatMap((row) => {
       const grades = readGrades(row);
@@ -138,11 +138,6 @@ function exportReview(path: string, out: string, count: number) {
     },
     grades: Object.fromEntries(rubricMetrics.map((metric) => [metric, null])),
   }));
-  mkdirSync(out);
-  writeFileSync(
-    join(out, 'review.json'),
-    JSON.stringify({ review_set: reviewSet, rows: samples }, null, 2) + '\n',
-  );
   const key = selected.map((entry) => ({
     id: entry.id,
     case_id: entry.caseId,
@@ -150,15 +145,22 @@ function exportReview(path: string, out: string, count: number) {
     focus: entry.focus,
     grades: entry.grades,
   }));
-  writeFileSync(
-    join(out, 'key.json'),
-    JSON.stringify({ review_set: reviewSet, rows: key }, null, 2) + '\n',
-  );
+  return {
+    sample: { review_set: reviewSet, rows: samples },
+    key: { review_set: reviewSet, rows: key },
+  };
 }
 
-function compareReview(keyPath: string, reviewPath: string) {
-  const key = artifact(reviewKey).parse(read(keyPath));
-  const review = artifact(reviewAnswer).parse(read(reviewPath));
+function exportReview(path: string, out: string, count: number) {
+  const { sample, key } = buildReview(read(path), count);
+  mkdirSync(out);
+  writeFileSync(join(out, 'review.json'), JSON.stringify(sample, null, 2) + '\n');
+  writeFileSync(join(out, 'key.json'), JSON.stringify(key, null, 2) + '\n');
+}
+
+export function compareReview(keyInput: unknown, reviewInput: unknown) {
+  const key = artifact(reviewKey).parse(keyInput);
+  const review = artifact(reviewAnswer).parse(reviewInput);
   const human = new Map(review.rows.map((row) => [row.id, row.grades]));
   const expected = new Set(key.rows.map((row) => row.id));
   if (
@@ -195,36 +197,34 @@ function compareReview(keyPath: string, reviewPath: string) {
       disagreements,
     };
   });
-  process.stdout.write(
-    JSON.stringify(
-      {
-        review_set: key.review_set,
-        focus_counts: Object.fromEntries(
-          [
-            ...Map.groupBy(
-              key.rows.flatMap((row) => (row.focus ? [row.focus] : [])),
-              (focus) => focus,
-            ),
-          ].map(([focus, rows]) => [focus, rows.length]),
+  return {
+    review_set: key.review_set,
+    focus_counts: Object.fromEntries(
+      [
+        ...Map.groupBy(
+          key.rows.flatMap((row) => (row.focus ? [row.focus] : [])),
+          (focus) => focus,
         ),
-        metrics,
-      },
-      null,
-      2,
-    ) + '\n',
-  );
+      ].map(([focus, rows]) => [focus, rows.length]),
+    ),
+    metrics,
+  };
 }
 
-try {
-  const [command, first, second, count = '48'] = process.argv.slice(2);
-  if (!first || !second)
-    throw new Error(
-      'Usage: benchmark:review export <result.json> <new-directory> [count] or benchmark:review compare <key.json> <graded-review.json>',
-    );
-  if (command === 'export') exportReview(first, second, Number(count));
-  else if (command === 'compare') compareReview(first, second);
-  else throw new Error('Unknown review command: ' + command);
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 2;
+if (import.meta.main) {
+  try {
+    const [command, first, second, count = '48'] = process.argv.slice(2);
+    if (!first || !second)
+      throw new Error(
+        'Usage: benchmark:review export <result.json> <new-directory> [count] or benchmark:review compare <key.json> <graded-review.json>',
+      );
+    if (command === 'export') exportReview(first, second, Number(count));
+    else if (command === 'compare') {
+      const agreement = compareReview(read(first), read(second));
+      process.stdout.write(JSON.stringify(agreement, null, 2) + '\n');
+    } else throw new Error('Unknown review command: ' + command);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 2;
+  }
 }

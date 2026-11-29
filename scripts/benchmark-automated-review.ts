@@ -19,6 +19,7 @@ import {
   loadDataset,
   workflowDatasetPath,
 } from '../src/dataset.ts';
+import { buildReview, compareReview } from '../src/review.ts';
 import { policyPath, splitPolicy } from '../src/retrieval.ts';
 import { ROOT } from '../src/runner/config.ts';
 import { loadProjectEnv } from '../src/runner/env.ts';
@@ -105,6 +106,24 @@ const blindSchema = z.object({
     )
     .length(48),
 });
+
+function officialCalibrationReview(root: string) {
+  const run = join(root, 'calibration-run');
+  const metadata = z
+    .object({
+      mode: z.literal('live'),
+      evidence: z.literal('live_attempt'),
+      official_stage: z.literal('calibration'),
+      grading_complete: z.literal(true),
+      result_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    })
+    .parse(json(join(run, 'metadata.json')));
+  const result = readFileSync(join(run, 'result.json'));
+  if (digest(result) !== metadata.result_sha256)
+    throw new Error('The raw calibration result differs from its completed metadata');
+  const { sample, key } = buildReview(JSON.parse(result.toString('utf8')), 48);
+  return { pack: blindSchema.parse(sample), key, resultHash: metadata.result_sha256 };
+}
 
 const labelControls = [
   {
@@ -535,11 +554,11 @@ async function runPaid(root: string, stage: string, input?: string) {
       qualify();
       return;
     }
-    if (!input) throw new Error('Review input file is required');
     z.object({ reviewer: z.literal(reviewer), passed: z.literal(true) }).parse(
       json(join(root, 'reviewer-qualification.json')),
     );
     if (stage === 'labels') {
+      if (!input) throw new Error('Review input file is required');
       const packet = await boundLabelPacket(
         input,
         process.env.SONORA_PRIVATE_HOLDOUT_DATASET,
@@ -584,9 +603,9 @@ async function runPaid(root: string, stage: string, input?: string) {
         'Label review completed: ' + rejected.length + ' scenarios need adjudication',
       );
     } else if (stage === 'calibration') {
-      const pack = blindSchema.parse(json(input));
-      if (new Set(pack.rows.map(({ id }) => id)).size !== pack.rows.length)
-        throw new Error('Calibration sample has duplicate IDs');
+      if (input)
+        throw new Error('Calibration is sourced directly from the official run');
+      const { pack, key, resultHash } = officialCalibrationReview(root);
       const rows = pack.rows.map(
         ({ id, conversation, answer, reference, evidence }) => ({
           id,
@@ -599,16 +618,26 @@ async function runPaid(root: string, stage: string, input?: string) {
           ),
         }),
       );
+      const graded = { review_set: pack.review_set, rows };
+      const sampleBytes = JSON.stringify(pack, null, 2) + '\n';
+      const gradedBytes = JSON.stringify(graded, null, 2) + '\n';
+      writeFileSync(join(root, 'reviewer-graded-blind.json'), gradedBytes, {
+        mode: 0o600,
+      });
+      const reviewRoot = join(root, 'judge-review');
+      mkdirSync(reviewRoot, { recursive: true, mode: 0o700 });
+      writeFileSync(join(reviewRoot, 'review.json'), sampleBytes, { mode: 0o600 });
+      const agreement = {
+        ...compareReview(key, graded),
+        automated_evidence: {
+          result_sha256: resultHash,
+          blinded_sample_sha256: digest(sampleBytes),
+          graded_review_sha256: digest(gradedBytes),
+        },
+      };
       writeFileSync(
-        join(root, 'reviewer-graded-blind.json'),
-        JSON.stringify(
-          {
-            review_set: pack.review_set,
-            rows,
-          },
-          null,
-          2,
-        ) + '\n',
+        join(reviewRoot, 'agreement.json'),
+        JSON.stringify(agreement, null, 2) + '\n',
         { mode: 0o600 },
       );
       console.log('Blinded review completed for ' + rows.length + ' answers');
@@ -652,6 +681,11 @@ try {
         packet.datasets.length +
         ' label datasets and their local source evidence',
     );
+  } else if (stage === 'verify-calibration' && root) {
+    const { pack } = officialCalibrationReview(root);
+    console.log(
+      'Reproduced the blinded sample of ' + pack.rows.length + ' calibration answers',
+    );
   } else if (
     root &&
     (stage === 'qualify' || stage === 'labels' || stage === 'calibration') &&
@@ -662,7 +696,7 @@ try {
     await runPaid(dir, stage, rest[1]);
   } else {
     throw new Error(
-      'Usage: benchmark-automated-review <preview packet | verify-packet packet private-holdout | qualify root --allow-paid | labels root --allow-paid packet | calibration root --allow-paid blind-sample>',
+      'Usage: benchmark-automated-review <preview packet | verify-packet packet private-holdout | verify-calibration root | qualify root --allow-paid | labels root --allow-paid packet | calibration root --allow-paid>',
     );
   }
 } catch (error) {

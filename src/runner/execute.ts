@@ -6,6 +6,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { dump } from 'js-yaml';
@@ -92,8 +93,9 @@ export function executeRun<
   );
   closeSync(log);
   const resultPath = join(output, 'result.json');
-  const parsed = existsSync(resultPath)
-    ? (JSON.parse(readFileSync(resultPath, 'utf8')) as unknown)
+  const resultBytes = existsSync(resultPath) ? readFileSync(resultPath) : undefined;
+  const parsed = resultBytes
+    ? (JSON.parse(resultBytes.toString('utf8')) as unknown)
     : undefined;
   const rows = parsed ? readEvalRows(parsed) : [];
   const comparison = parsed
@@ -133,6 +135,9 @@ export function executeRun<
     finished_at: new Date().toISOString(),
     process_exit_code: processExitCode,
     grading_complete: comparison?.complete ?? false,
+    result_sha256: resultBytes
+      ? createHash('sha256').update(resultBytes).digest('hex')
+      : undefined,
     startup_error: result.error?.message,
     ...(sessions.length
       ? {

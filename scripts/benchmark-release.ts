@@ -52,6 +52,7 @@ const runMetadata = runIdentity.extend({
   mode: z.literal('live'),
   evidence: z.enum(['live_attempt', 'unexecuted']),
   grading_complete: z.boolean().optional(),
+  result_sha256: sha256.optional(),
   official_stage: stageName.optional(),
   git_revision: gitSha,
   git_dirty: z.literal(false),
@@ -124,6 +125,13 @@ const labelReviewSchema = z.strictObject({
 });
 const agreementSchema = z.object({
   review_set: sha256,
+  automated_evidence: z
+    .strictObject({
+      result_sha256: sha256,
+      blinded_sample_sha256: sha256,
+      graded_review_sha256: sha256,
+    })
+    .optional(),
   focus_counts: z.object({
     fresh_evidence: z.number().int().positive(),
     prior_evidence: z.number().int().positive(),
@@ -216,6 +224,7 @@ function publicRunMetadata(metadata: z.infer<typeof runMetadata>) {
     mode,
     evidence,
     grading_complete,
+    result_sha256,
     official_stage,
     git_revision,
     git_dirty,
@@ -228,6 +237,7 @@ function publicRunMetadata(metadata: z.infer<typeof runMetadata>) {
     mode,
     evidence,
     grading_complete,
+    result_sha256,
     official_stage,
     git_revision,
     git_dirty,
@@ -568,6 +578,30 @@ function checkJudgeReview(
         judgeReview.calibration_comparison_sha256,
     'Judge review must identify the calibration evidence',
   );
+  if (judgeReview.automation) {
+    const calibration = runMetadata.parse(
+      readJson(root, 'calibration-run/metadata.json'),
+    );
+    const automatedEvidence = agreement.automated_evidence;
+    requireThat(
+      automatedEvidence &&
+        automatedEvidence.result_sha256 === calibration.result_sha256 &&
+        automatedEvidence.graded_review_sha256 ===
+          judgeReview.automation.evidence_sha256,
+      'Automated judge review must identify the completed calibration result and its grades',
+    );
+    if (agreementFile === 'judge-review/agreement.json') {
+      requireThat(
+        digest(readFileSync(join(root, 'calibration-run/result.json'))) ===
+          automatedEvidence.result_sha256 &&
+          digest(readFileSync(join(root, 'judge-review/review.json'))) ===
+            automatedEvidence.blinded_sample_sha256 &&
+          digest(readFileSync(join(root, 'reviewer-graded-blind.json'))) ===
+            automatedEvidence.graded_review_sha256,
+        'Local calibration or review files differ from the automated evidence',
+      );
+    }
+  }
   let reviewedFalsePasses = 0;
   for (const name of ['answer_quality', 'groundedness']) {
     const metrics = agreement.metrics.filter((metric) => metric.metric === name);
@@ -618,6 +652,7 @@ function checkRunCompletion(
 ) {
   requireThat(
     metadata.grading_complete &&
+      metadata.result_sha256 &&
       metadata.finished_at &&
       metadata.git_revision === revision &&
       Date.parse(metadata.finished_at) >= startedAt,
@@ -765,6 +800,11 @@ function bundle(runRoot: string) {
   const protocol = committedProtocol(
     reference.git_revision,
     reference.benchmark_version,
+  );
+  checkJudgeReview(
+    runRoot,
+    'judge-review/agreement.json',
+    protocolSchema.parse(JSON.parse(protocol)),
   );
   const temp = mkdtempSync(join(officialResults, '.bundle-'));
   try {
