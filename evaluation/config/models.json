@@ -104,6 +104,15 @@
     }
   },
   "judge": {
+    "bedrock-sol-6.2": {
+      "id": "bedrock:converse:us.openai.gpt-6.2-sol",
+      "config": {
+        "region": "us-east-1",
+        "maxTokens": 2048,
+        "showThinking": false
+      },
+      "model_id": "openai.gpt-6.2-sol"
+    },
     "bedrock-economy": {
       "id": "bedrock:converse:us.amazon.nova-2-lite-v1:0",
       "config": { "region": "us-east-1", "maxTokens": 384 },

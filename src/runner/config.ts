@@ -6,6 +6,7 @@ import type { ProviderOptions, UnifiedConfig } from 'promptfoo';
 import { loadCalibrationDataset, loadDataset } from '../dataset.ts';
 import type { RunnerOptions } from './cli.ts';
 import { meteredRate } from './metered-bedrock.ts';
+import { requireSpendCapacity } from './spend.ts';
 import { loadRegistry } from './registry.ts';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -68,7 +69,14 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
         if (options.meterSpend) {
           if (model.transport !== 'bedrock')
             throw new Error('Spend metering requires Bedrock candidate routes');
-          meteredRate(model.invocation_id, options.region);
+          const rate = meteredRate(model.invocation_id, options.region);
+          if (!options.prepareOnly)
+            requireSpendCapacity(
+              process.env.SONORA_SPEND_LEDGER,
+              model.invocation_id,
+              rate,
+              options.maxTokens,
+            );
         }
         const judgeUsesCandidateRoute =
           model.transport === 'bedrock' &&
@@ -153,13 +161,17 @@ export function prepareConfig(options: RunnerOptions): PreparedRun {
     if (!judge.id?.startsWith(prefix))
       throw new Error('Spend metering requires a Bedrock Converse judge');
     const model = judge.id.slice(prefix.length);
-    meteredRate(model, options.region);
+    const rate = meteredRate(model, options.region);
+    const maxTokens = judge.config?.maxTokens ?? 384;
+    if (typeof maxTokens !== 'number') throw new Error('Invalid judge token limit');
+    if (!options.prepareOnly)
+      requireSpendCapacity(process.env.SONORA_SPEND_LEDGER, model, rate, maxTokens);
     judgeProvider = {
       id: 'file://' + join(ROOT, 'src/metered-judge.ts'),
       config: {
         model,
         region: options.region,
-        maxTokens: judge.config?.maxTokens ?? 384,
+        maxTokens,
       },
     };
   }

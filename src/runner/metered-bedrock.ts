@@ -17,6 +17,8 @@ const inputWindows: Record<string, number> = {
   'openai.gpt-oss-120b-1:0': 128_000,
   'us.anthropic.claude-haiku-5-5': 1_000_000,
   'us.openai.gpt-6-luna': 1_000_000,
+  'us.openai.gpt-6.1-sol': 1_000_000,
+  'us.openai.gpt-6.2-sol': 1_050_000,
   'us.amazon.nova-2-lite-v1:0': 1_000_000,
 };
 const requestSchema = z.object({

@@ -36,6 +36,13 @@ export interface SpendRate {
   cacheWriteNanos?: number;
 }
 
+function reservationNanos(rate: SpendRate, maxOutputTokens: number) {
+  const input = Math.max(rate.inputNanos, rate.cacheWriteNanos ?? rate.inputNanos);
+  return nanos
+    .positive()
+    .parse(rate.inputWindow * input + maxOutputTokens * rate.outputNanos);
+}
+
 function readLedger(path: string) {
   const entries: Entry[] = readFileSync(path, 'utf8')
     .trim()
@@ -73,6 +80,19 @@ export function initializeSpend(path: string, maxNanos: number) {
   });
 }
 
+export function requireSpendCapacity(
+  ledger: string | undefined,
+  route: string,
+  rate: SpendRate,
+  maxOutputTokens: number,
+) {
+  if (!ledger)
+    throw new Error('Set SONORA_SPEND_LEDGER to the approved shared spend ledger');
+  const { total, limit } = readLedger(ledger);
+  if (reservationNanos(rate, maxOutputTokens) > limit - total)
+    throw new Error('The spend ledger cannot reserve one call for ' + route);
+}
+
 function transact(
   path: string,
   update: (state: ReturnType<typeof readLedger>) => Entry,
@@ -96,10 +116,7 @@ export function reserveSpend(
   if (!path) return undefined;
   if (!existsSync(path))
     throw new Error('Initialize the approved spend ledger before invoking models');
-  const input = Math.max(rate.inputNanos, rate.cacheWriteNanos ?? rate.inputNanos);
-  const ceiling = nanos
-    .positive()
-    .parse(rate.inputWindow * input + maxOutputTokens * rate.outputNanos);
+  const ceiling = reservationNanos(rate, maxOutputTokens);
   const id = randomUUID();
   transact(path, ({ total, limit }) => {
     if (total + ceiling > limit)

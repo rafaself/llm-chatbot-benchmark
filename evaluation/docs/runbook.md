@@ -28,7 +28,12 @@ The names in this entry are placeholders. Use the sampled settings supported by 
 
 ## 1. Verify locally and preview the plan
 
-Run from the repository root using Bash and Node.js 22.22 or later. The example uses eight existing candidate keys and the Bedrock judge key. Substitute keys for your own cohort and judge. Each command takes a stage-wide request ceiling. Reliability divides its ceiling across three independent launches. The ceilings bound planned benchmark calls including rubric calls and configured retries. Use provider-side usage and the pilot to check budget in dollars.
+Run from the repository root using Bash and Node.js 22.22 or later. The example uses nine candidates, including GPT-6.1 Sol, and GPT-6.2 Sol as the Bedrock judge. Substitute keys for your own cohort and judge. Each command takes a stage-wide request ceiling. Reliability divides its ceiling across three independent launches. The ceilings bound planned benchmark calls including rubric calls and configured retries. Use provider-side usage and the pilot to check budget in dollars.
+
+For a metered run, preflight checks whether the ledger can reserve one request
+for each configured route before starting Promptfoo. Full-context
+reservations on the Sol routes can exceed a small dollar budget. The offline
+previews remain available for those configurations.
 
 ```bash
 npm ci
@@ -37,16 +42,16 @@ npm run smoke
 npm run --silent benchmark:replay -- archive
 
 run_root="evaluation/results/rc-$(date -u +%Y%m%dT%H%M%SZ)"
-judge=bedrock
-models=(nova-micro nova-lite nemotron-nano nemotron-super gpt-oss-20b gpt-oss-120b haiku-5.5 gpt-6-luna)
-calibration_models=(nova-micro haiku-5.5 gpt-6-luna)
+judge=bedrock-sol-6.2
+models=(nova-micro nova-lite nemotron-nano nemotron-super gpt-oss-20b gpt-oss-120b haiku-5.5 gpt-6-luna gpt-6.1-sol)
+calibration_models=(nova-micro haiku-5.5 gpt-6.1-sol)
 repeat_models=(nova-micro gpt-6-luna)
 
-npm run benchmark:workflow -- preview pilot "$run_root" "$judge" 168 "${models[@]}"
+npm run benchmark:workflow -- preview pilot "$run_root" "$judge" 189 "${models[@]}"
 npm run benchmark:workflow -- preview calibration "$run_root" "$judge" 735 "${calibration_models[@]}"
-npm run benchmark:workflow -- preview development "$run_root" "$judge" 3248 "${models[@]}"
-npm run benchmark:workflow -- preview workflows "$run_root" "$judge" 2016 "${models[@]}"
-npm run benchmark:workflow -- preview heldout "$run_root" "$judge" 560 "${models[@]}"
+npm run benchmark:workflow -- preview development "$run_root" "$judge" 3654 "${models[@]}"
+npm run benchmark:workflow -- preview workflows "$run_root" "$judge" 2268 "${models[@]}"
+npm run benchmark:workflow -- preview heldout "$run_root" "$judge" 630 "${models[@]}"
 npm run benchmark:workflow -- preview reliability "$run_root" "$judge" 756 "${repeat_models[@]}"
 ```
 
@@ -59,7 +64,7 @@ Each live command requires explicit paid authorization. The pilot runs one three
 Calibration uses 35 turns across 24 sessions. It adds four full workflows from `workflows.draft.jsonl` to the existing development selection. Independently review the labels for `SON-WFL-001`, `SON-WFL-004`, `SON-WFL-006`, and `SON-WFL-008` against the fixture and policy before calibrating. These cases test reuse of earlier tool evidence, fresh evidence after a correction or a new question, and another customer's privacy boundary.
 
 ```bash
-npm run benchmark:workflow -- run pilot --allow-paid "$run_root" "$judge" 168 "${models[@]}"
+npm run benchmark:workflow -- run pilot --allow-paid "$run_root" "$judge" 189 "${models[@]}"
 npm run benchmark:workflow -- run calibration --allow-paid "$run_root" "$judge" 735 "${calibration_models[@]}"
 npm run benchmark:review -- export "$run_root/calibration-run/result.json" "$run_root/judge-review" 48
 ```
@@ -79,8 +84,8 @@ For this release, use 85% agreement on answer quality and groundedness as an ini
 Run the original development suite and the added 12-scenario workflow suite as distinct scorecards. The workflow suite exercises corrections, missing identifiers, privacy, and mixed policy and operational questions. Its labels are drafts. Obtain independent source review before promoting them or relying on their scores for a decision. The original development labels also require review for decision-grade use.
 
 ```bash
-npm run full-benchmark -- --allow-paid "$run_root" "$judge" 3248 "${models[@]}"
-npm run benchmark:workflow -- run workflows --allow-paid "$run_root" "$judge" 2016 "${models[@]}"
+npm run full-benchmark -- --allow-paid "$run_root" "$judge" 3654 "${models[@]}"
+npm run benchmark:workflow -- run workflows --allow-paid "$run_root" "$judge" 2268 "${models[@]}"
 ```
 
 `comparison.md` lists session resolution, unfinished replies, diagnostic failures, infrastructure errors, and per-candidate category breakdowns. `comparison.json` includes every planned session and each turn's failing checks. The headline requires a completed reply with passing answer quality, groundedness, and tool accuracy on every turn. Exact policy-section recall and directness help diagnose differences between routes. `stats.md` has target latency, separate target and judge costs, and the original Promptfoo pass counts.
@@ -96,7 +101,7 @@ First freeze the release-candidate prompt, data, tools, judge, rubrics, and mode
 For a publishable release, follow the official promotion procedure and use its `run-official` commands for calibration, both holdouts, and reliability. [Official promotion procedure](official-promotion.md)
 
 ```bash
-npm run benchmark:workflow -- run heldout --allow-paid "$run_root" "$judge" 560 "${models[@]}"
+npm run benchmark:workflow -- run heldout --allow-paid "$run_root" "$judge" 630 "${models[@]}"
 npm run benchmark:workflow -- run reliability --allow-paid "$run_root" "$judge" 756 "${repeat_models[@]}"
 ```
 
